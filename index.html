@@ -851,7 +851,8 @@ $('dSend').addEventListener('click',()=>{if(!$('dSend').href)return;const t=new 
       else if(s.hsx==='view'&&s.t===T){SUP=true;H.back();setTimeout(()=>{SUP=false},500)}
     }catch(e){}};
   /* 홈에서 처음 누를 때 guard */
-  ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,e=>{if(e.isTrusted&&!guard&&!leaving&&box.hidden&&(H.state||{}).hsx==='base')pushGuard()},{capture:true,passive:true}));
+  /* 크롬 계열(삼성 인터넷 포함)은 손을 뗄 때(click·touchend·keydown)만 '사용자가 누른 것'으로 인정 → 그때 guard를 만든다. 터치 시작에 만들면 건너뛰어져 홈에서 이전 = 바로 꺼짐 */
+  ['click','touchend','keydown'].forEach(ev=>addEventListener(ev,e=>{if(e.isTrusted&&!guard&&!leaving&&box.hidden&&(H.state||{}).hsx==='base'&&(!navigator.userActivation||navigator.userActivation.isActive))pushGuard()},{capture:true,passive:true}));
   const box=document.createElement('div');box.className='xq';box.hidden=true;
   box.innerHTML='<div class="xq-b" role="dialog" aria-modal="true" aria-labelledby="xqT"><p id="xqT">앱을 종료하시겠습니까?</p><p class="xq-m" hidden>브라우저 창(탭)을 닫으면 종료됩니다.</p><div class="xq-r"><button type="button" class="xq-no">아니오</button><button type="button" class="xq-yes">예</button></div></div>';
   document.body.appendChild(box);
