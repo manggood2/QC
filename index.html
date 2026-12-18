@@ -381,9 +381,9 @@ td.c,th.c{text-align:center}
     
     <div class="ochips stab" id="sTab" role="tablist" aria-label="재고 화면"></div>
     <div id="sStk"><div class="stats" id="sStats"></div>
-    <div class="osticky"><div class="ochips" id="sV" role="tablist" aria-label="거래처"></div><div class="obar" id="sBar"></div><div class="ochips ot" id="sT" aria-label="상품 분류로 이동"></div><div class="scap" id="sCap" hidden><span>품목</span><span>단위</span><span>재고 수량</span><span>반제품</span><span>총 수량</span></div></div>
+    <div class="osticky"><div class="ochips" id="sV" role="tablist" aria-label="상품 유형"></div><div class="obar" id="sBar"></div><div class="ochips ot" id="sT" aria-label="상품 분류로 이동"></div><div class="scap" id="sCap" hidden><span>품목</span><span>단위</span><span>재고 수량</span><span>반제품</span><span>총 수량</span></div></div>
     <div id="sOut"></div>
-    <p class="note">품목은 발주표와 같은 목록(거래처·분류 순)입니다. 수량은 발주 단위로 세고, 남은 것이 없으면 0을 넣습니다. 0.5처럼 소수도 됩니다. 입력하면 로그인한 내 기록에 매장·월별로 바로 저장되어 같은 계정으로 다른 기기에서 열어도 그대로 나옵니다(미리보기에서는 이 기기에만). 센 재고는 아래 "오늘 마감 완료" 버튼을 누를 때 함께 본사로 보내져, 품질관리에서 매장별로 볼 수 있습니다(하루 한 번 누르면 됩니다). 입력 칸에서 Enter를 누르면 다음 품목으로 넘어갑니다. "원물 계산" 탭에 반제품 무게를 넣으면 들어간 원물이 발주 단위로 바뀌어 "반제품" 칸에 들어가고, 총 수량 = 재고 수량 + 반제품입니다. "복사"는 센 품목을 거래처별 목록으로, "엑셀"은 전체 품목을 파일로 내려받습니다.</p></div>
+    <p class="note">품목은 발주표와 같은 목록을 상품 유형별(보관 장소 순)로 나눴고, 품목 아래 작은 글씨가 발주 거래처입니다. 공산품은 간장·식초 → 소스·장 → 기름 → 조미료 → 향신료 → 가루·전분 → 통조림·절임 → 유제품·음료 순으로 비슷한 것끼리 붙여 놓았습니다. 수량은 발주 단위로 세고, 남은 것이 없으면 0을 넣습니다. 0.5처럼 소수도 됩니다. 입력하면 로그인한 내 기록에 매장·월별로 바로 저장되어 같은 계정으로 다른 기기에서 열어도 그대로 나옵니다(미리보기에서는 이 기기에만). 센 재고는 아래 "오늘 마감 완료" 버튼을 누를 때 함께 본사로 보내져, 품질관리에서 매장별로 볼 수 있습니다(하루 한 번 누르면 됩니다). 입력 칸에서 Enter를 누르면 다음 품목으로 넘어갑니다. "원물 계산" 탭에 반제품 무게를 넣으면 들어간 원물이 발주 단위로 바뀌어 "반제품" 칸에 들어가고, 총 수량 = 재고 수량 + 반제품입니다. "복사"는 센 품목을 거래처별 목록으로, "엑셀"은 전체 품목을 파일로 내려받습니다.</p></div>
     <div id="rOut" hidden></div>
   </section>
 </main>
@@ -681,7 +681,7 @@ function renderOrder(){
   $('oBar').innerHTML=`<span class="meta">납품 ${esc(v[1])}</span><label class="otg"><input type="checkbox" id="oOnly"${OS.only?' checked':''}>발주 넣은 것만</label><button class="btn" id="oCopy" type="button">복사</button>`;
   $('oOut').innerHTML=''+
   (a.length?tys.map((ty,k)=>`<div class="oty" id="oty${k}">${esc(ty)}</div>`+a.filter(x=>x.ty===ty).map(x=>{const [n,sp]=oSp(x.nm);return `<div class="orow${oHas(x.q)?' on':''}" data-i="${x.i}"><div><div class="nm">${esc(n)}</div>${sp||x.mu?`<small>${x.mu?`${x.mu}${esc(x.un)} 단위${sp?' · ':''}`:''}${esc(sp)}</small>`:''}</div><div class="c">${esc(x.un)}</div><div class="c">${x.lt}</div><div class="n">${oFmt(x.day)}${x.man?'*':''}</div><input type="text" inputmode="decimal" autocomplete="off" data-f="s" aria-label="${esc(n)} 현재고" value="${x.s==null?'':esc(x.s)}"><input type="text" inputmode="decimal" autocomplete="off" data-f="q" class="oqi" aria-label="${esc(n)} 발주" value="${x.q==null?'':esc(x.q)}"></div>`}).join('')).join(''):'<p class="meta" style="padding:16px 0">발주를 넣은 품목이 없습니다.</p>')+
-  `<div class="row" style="margin-top:14px"><button class="btn" id="oClr">이 거래처 입력 지우기</button></div>`;
+  `<div class="row" style="margin-top:14px"><button class="btn" id="oClr">이 분류 입력 지우기</button></div>`;
 }
 $('oV').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;OS.v=+b.dataset.i;renderOrder();window.scrollTo({top:$('oSub').getBoundingClientRect().bottom+scrollY})});
 $('oT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=$('oty'+b.dataset.k);if(!h)return;window.scrollTo({top:h.getBoundingClientRect().top+scrollY-$('oT').closest('.osticky').offsetHeight-8,behavior:'smooth'})});
@@ -716,14 +716,20 @@ function sWatch(){if(!sDB()||!sSt())return;const k=sKey();if(k===sWK)return;sFlu
     if(x){SDOC={r:Array.isArray(x.r)?x.r.slice():[],t:x.t||'',h:Array.isArray(x.h)?x.h.slice():[]};if((SDOC.t||'')>(loc&&loc.t||''))lss(k,SDOC)}
     if(!(d.metadata&&d.metadata.fromCache)&&loc&&loc.t&&(!x||(x.t||'')<loc.t)){SDOC=loc;sSave(m,st,loc)}
     report();if(S.view!=='stock')return;const a=document.activeElement;if(a&&a.closest&&a.closest('#sOut,#rOut'))sMeta();else renderStock()},()=>{})}
+/* 재고조사 = 상품유형 탭(12/19 대표님: 세는 순서 = 보관 장소 순). 공산품은 분류 없이 비슷한 것끼리 붙여 정렬 */
+const STY_ORD=['육류','수산','계란','야채','농산·곡류','건어물','CK 반제품','냉장 가공품','냉동 가공품','공산품','주류·음료'];
+const STY=()=>{const h=new Set(OD.it.map(r=>r[1]));return [...STY_ORD.filter(t=>h.has(t)),...[...h].filter(t=>!STY_ORD.includes(t))]};
+const SGRP=[/간장|식초|장유/,/소스|두반장|춘장|해선장|흑두시/,/기름|화초유|식용유|전용유|대두유|라드/,/다시다|미원|아이미|치킨파우더|치킨스탁|부용|엑기스|소금|설탕/,/후추|큐민|팔각|클로브|월계수|마조|화조|생강가루|마늘분말|향취고추|스리라차|참깨|어니언/,/전분|밀가루|튀김가루|배터믹스|콘스타치|베이킹|식소다|카다이프/,/죽순|체스트넛|피클|쏸차이|토마토|두부/,/카네이션|홍차|우유|라임/];
+const sGrp=n=>{n=String(n);for(let k=0;k<SGRP.length;k++)if(SGRP[k].test(n))return k;return SGRP.length};
+const sOrdered=a=>a.slice().sort((x,y)=>x.ty==='공산품'&&y.ty==='공산품'?(sGrp(x.nm)-sGrp(y.nm))||(x.i-y.i):x.i-y.i);
 function sList(){const q=sGet().q,HX=sHx();return OD.it.map((r,i)=>({i,vi:r[0],ty:r[1],nm:stN(i),un:stU(i),v:q[r[2]],hx:HX[r[2]]||0}))}
 function sMeta(){const L=sList(),g=sGet(),dn=L.filter(x=>sHas(x.v)).length,pct=L.length?Math.round(dn/L.length*100):0;
   const tt=g.t?new Date(g.t):null,last=tt&&!isNaN(tt)?`${tt.getMonth()+1}/${tt.getDate()} ${pad(tt.getHours())}:${pad(tt.getMinutes())}`:'–';
   $('sStats').innerHTML=`<div><b>${dn}/${L.length}</b><span>센 품목</span></div><div><b>${pct}%</b><span>진행</span></div><div><b>${last}</b><span>마지막 저장</span></div>`;
-  $('sV').innerHTML=OD.v.map((v,vi)=>{const a=L.filter(x=>x.vi===vi),c=a.filter(x=>sHas(x.v)).length;return `<button role="tab" aria-selected="${vi===SS.v}" class="${vi===SS.v?'on':''}" data-i="${vi}">${esc(v[0])}<small>${c}/${a.length}</small></button>`}).join('');
-  const a=L.filter(x=>x.vi===SS.v),c=a.filter(x=>sHas(x.v)).length,m=$('sBar').querySelector('.meta');if(m)m.textContent=`${OD.v[SS.v][0]} ${c}/${a.length}개 입력`;
+  const TY=STY();if(!(SS.v<TY.length))SS.v=0;$('sV').innerHTML=TY.map((t,vi)=>{const a=L.filter(x=>x.ty===t),c=a.filter(x=>sHas(x.v)).length;return `<button role="tab" aria-selected="${vi===SS.v}" class="${vi===SS.v?'on':''}" data-i="${vi}">${esc(t)}<small>${c}/${a.length}</small></button>`}).join('');
+  const a=sOrdered(L.filter(x=>x.ty===TY[SS.v])),c=a.filter(x=>sHas(x.v)).length,m=$('sBar').querySelector('.meta');if(m)m.textContent=`${TY[SS.v]} ${c}/${a.length}개 입력`;
   const vis=a.filter(x=>!SS.left||!sHas(x.v)),tys=[...new Set(vis.map(x=>x.ty))];
-  $('sT').innerHTML=tys.map((ty,k)=>{const b=a.filter(x=>x.ty===ty),n=b.filter(x=>!sHas(x.v)).length;return `<button data-k="${k}">${esc(ty)}${n?` <span style="color:var(--org);font-weight:700">${n}</span>`:''}</button>`}).join('');
+  $('sT').innerHTML='';$('sT').hidden=true;
   return [L,vis,tys]}
 /* ---- 원물 계산: 반제품 무게(kg) → 들어간 원물을 발주표 품목·재고조사 단위로. 작업수율 화면과 같은 계산(손질 전 필요량 = 레시피량 ÷ 작업수율, 기록이 없으면 이론수율), 물(조리수)은 뺌 ---- */
 const RW={t:'s',c:null,kg:''};let RWM=null;
@@ -790,11 +796,11 @@ function sStock0(){
   if(!sSt()){$('sTitle').textContent='월말 재고조사';$('sSub').textContent='매장 비밀번호를 먼저 넣어 주세요.';$('sStats').innerHTML='';$('sV').innerHTML='';$('sT').innerHTML='';$('sBar').innerHTML='';$('sOut').innerHTML='';$('sCap').hidden=true;return}
   sWatch();$('sCap').hidden=false;
   $('sTitle').textContent=`${SN[sSt()]} 재고조사`;
-  $('sSub').textContent=`${sMonLab(SS.m)} 마감 재고입니다. 발주표 품목을 거래처별로 세어 넣으세요. "오늘 마감 완료"를 누르면 함께 보내집니다.${sDB()?' 입력하면 자동 저장되어 다른 기기에서도 보입니다.':' (이 기기에만 저장)'}`;
+  $('sSub').textContent=`${sMonLab(SS.m)} 마감 재고입니다. 상품 유형별로(보관 장소 순) 세어 넣으세요. "오늘 마감 완료"를 누르면 함께 보내집니다.${sDB()?' 입력하면 자동 저장되어 다른 기기에서도 보입니다.':' (이 기기에만 저장)'}`;
   $('sBar').innerHTML=`<span class="meta"></span><label class="otg"><input type="checkbox" id="sLeft"${SS.left?' checked':''}>안 센 것만</label><button class="btn" id="sCopy" type="button">복사</button><button class="btn" id="sXls" type="button">엑셀</button>`;
   const [,vis,tys]=sMeta();
-  $('sOut').innerHTML=(vis.length?tys.map((ty,k)=>`<div class="oty" id="sty${k}">${esc(ty)}</div>`+vis.filter(x=>x.ty===ty).map(x=>{const [n,sp]=oSp(x.nm);return `<div class="srow${sHas(x.v)?' on':''}" data-i="${x.i}" data-h="${x.hx||0}"><div><div class="nm">${esc(n)}</div>${sp?`<small>${esc(sp)}</small>`:''}</div><div class="c">${esc(x.un)}</div><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" class="sqi" aria-label="${esc(n)} 재고 수량(${esc(x.un)})" value="${sHas(x.v)?esc(x.v):''}"><div class="sx">${x.hx?rsf(x.hx):'–'}</div><div class="st">${sTot(x.v,x.hx)||'–'}</div></div>`}).join('')).join(''):'<p class="meta" style="padding:16px 0">이 거래처 품목을 모두 셌습니다.</p>')+
-  `<div class="row" style="margin-top:14px"><button class="btn" id="sClr" type="button">이 거래처 입력 지우기</button></div>`;
+  $('sOut').innerHTML=(vis.length?tys.map((ty,k)=>``+vis.filter(x=>x.ty===ty).map(x=>{const [n,sp]=oSp(x.nm);return `<div class="srow${sHas(x.v)?' on':''}" data-i="${x.i}" data-h="${x.hx||0}"><div><div class="nm">${esc(n)}</div><small>${sp?esc(sp)+' · ':''}${esc(OD.v[x.vi][0])}</small></div><div class="c">${esc(x.un)}</div><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" class="sqi" aria-label="${esc(n)} 재고 수량(${esc(x.un)})" value="${sHas(x.v)?esc(x.v):''}"><div class="sx">${x.hx?rsf(x.hx):'–'}</div><div class="st">${sTot(x.v,x.hx)||'–'}</div></div>`}).join('')).join(''):'<p class="meta" style="padding:16px 0">이 분류 품목을 모두 셌습니다.</p>')+
+  `<div class="row" style="margin-top:14px"><button class="btn" id="sClr" type="button">이 분류 입력 지우기</button></div>`;
 }
 $('sMon').addEventListener('change',e=>{SS.m=e.target.value;renderStock();report()});
 (async()=>{const cl=window.claude;if(!cl||!cl.use)return;try{const [u,d,dl]=await Promise.all([cl.use('user'),cl.use('db'),cl.use('downloads')]);K_DL=dl||null;
@@ -820,8 +826,8 @@ $('v-stock').addEventListener('click',async e=>{
       const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:12},{wch:12},{wch:44},{wch:6},{wch:10},{wch:10},{wch:10}];XLSX.utils.book_append_sheet(wb,ws,SS.m+' 재고');rwSheet(wb);
       const fn=`호우섬_재고조사_${SN[sSt()]}_${SS.m}.xlsx`;if(K_DL)await K_DL.save({filename:fn,data:XLSX.write(wb,{bookType:'xlsx',type:'array'})});else XLSX.writeFile(wb,fn);say('저장함')}
     catch(err){say(err&&err.code==='declined'?'취소됨':'실패')}}
-  if(id==='sClr'){if(!sClrT){e.target.textContent='한 번 더 누르면 지워집니다';sClrT=setTimeout(()=>{sClrT=null;if(e.target.isConnected)e.target.textContent='이 거래처 입력 지우기'},3000);return}
-    clearTimeout(sClrT);sClrT=null;const q=sGet().q;OD.it.forEach(r=>{if(r[0]===SS.v)delete q[r[2]]});sPut(q);renderStock();report()}
+  if(id==='sClr'){if(!sClrT){e.target.textContent='한 번 더 누르면 지워집니다';sClrT=setTimeout(()=>{sClrT=null;if(e.target.isConnected)e.target.textContent='이 분류 입력 지우기'},3000);return}
+    clearTimeout(sClrT);sClrT=null;const q=sGet().q;{const t=STY()[SS.v];OD.it.forEach(r=>{if(r[1]===t)delete q[r[2]]})};sPut(q);renderStock();report()}
   if(id==='sCopy'){const txt=sText(),b=e.target,ok=()=>{b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1800)};
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(ok,()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(_){}ta.remove()})}
 });
