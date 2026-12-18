@@ -5,6 +5,7 @@
 /* 뒤로 가기 종료 확인(12/18 21:4x) */
 .xq{position:fixed;inset:0;z-index:9999;background:#00000080;display:flex;align-items:center;justify-content:center;padding:24px}
 .xq-b{background:var(--bg);color:var(--ink);border-radius:16px;padding:24px 20px 16px;width:min(320px,100%);box-shadow:0 10px 40px #0006;text-align:center}
+.xq-b .xq-m{font-size:14px;font-weight:500;color:var(--mut,#666);margin-top:-6px}
 .xq-b p{margin:2px 0 20px;font-size:18px;font-weight:700}
 .xq-r{display:flex;gap:10px}
 .xq-r button{flex:1;min-height:48px;border-radius:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
@@ -433,7 +434,7 @@ function tabs(){const v=S.view,g=GOF(v),sec=SEC[g]||[];
   $('days').hidden=!['fc','today'].includes(v);
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.g===(v==='home'?'home':g)));
   if(LASTV!==null&&LASTV!==v)window.scrollTo(0,0);LASTV=v;
-  report();if(v==='order')renderOrder();if(v==='stock')renderStock()}
+  report();if(v==='order')renderOrder();if(v==='stock')renderStock();if(window.HSX)HSX(v)}
 $('tSub').onclick=e=>{if(e.target.id==='tCalcOff'){$('cAmt').value='';calc()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.closest('.wk'))return;S.view=b.dataset.v;tabs()});
 function days(){$('days').innerHTML=WK.map(d=>`<button class="${d===S.day?'on':''}" data-d="${d}" aria-pressed="${d===S.day}">${d}${d===TODOW?'·오늘':''}${hOf(d)?'<small style="display:block;font-size:11px;font-weight:400;color:#c0392b">'+esc(hS(hOf(d)[0]))+'</small>':''}</button>`).join('')}
@@ -832,39 +833,43 @@ $('dSend').addEventListener('click',()=>{if(!$('dSend').href)return;const t=new 
 }
 </script>
 <script>
-/* 뒤로 가기로 앱을 나가려 할 때 "종료하시겠습니까?" 확인(12/18 21:5x, 휴대폰 크롬·사파리용)
-   - 들어오자마자 덫 단계를 하나 깔고, 사용자가 화면을 처음 누를 때 한 번 더 깐다
-     (크롬은 누르지 않고 만든 단계를 건너뛸 수 있어서)
-   - 덫보다 아래로 내려오면 = 나가려는 것 → 덫을 다시 깔고, 홈이 아니면 홈으로, 홈이면 확인 창
-   - 예 = 앱에 들어오기 전 화면으로 */
+/* 뒤로 가기(12/19 버셀용 다시 짬, 대표님: 안쪽 화면 → 이전 = 홈, 홈 → 이전 = 종료 확인 창)
+   휴대폰 크롬·사파리는 사용자가 누르지 않고 만든 뒤로 가기 단계를 건너뛰므로, 단계는 꼭 사용자가 누를 때만 만든다.
+   단계: base(들어온 화면) → guard(홈, 사용자가 처음 누를 때) → view(안쪽 화면, 아이콘 누를 때. 안쪽끼리 옮기면 바꿔치기)
+   - view에서 뒤로 → guard: 홈 보여 줌
+   - guard(홈)에서 뒤로 → base: 확인 창. 아니오(누름) → guard 다시. 예 → 들어오기 전 화면, 못 가면 창 닫기 시도 → 안내 */
 (()=>{try{
-  const T=Date.now()+Math.random(),st=history.state;
-  let D=0,top=0,trusted=false,leaving=false;
-  history.replaceState(Object.assign({},st&&typeof st==='object'?st:{},{hsx:'base',t:T,d:0}),'');
-  const push=()=>{try{D=D+1;history.pushState({hsx:'trap',t:T,d:D},'');top=D}catch(e){}};
-  push();
-  ['pointerdown','touchstart','keydown','click'].forEach(ev=>addEventListener(ev,e=>{if(e.isTrusted&&!trusted&&!leaving){push();trusted=true}},{capture:true,passive:true}));
+  const T=Date.now()+Math.random(),H=history;let guard=false,leaving=false,SUP=false,cur=((document.querySelector('.view.on')||{}).id||'v-home').slice(2);
+  const mk=(k,o)=>Object.assign({hsx:k,t:T},o||{});
+  H.replaceState(Object.assign({},H.state&&typeof H.state==='object'?H.state:{},mk('base')),'');
+  const pushGuard=()=>{try{H.pushState(mk('guard'),'');guard=true}catch(e){}};
+  const go=v=>{const b=document.querySelector(v==='home'?'#bnav [data-v="home"]':'[data-v="'+v+'"]');if(!b)return;SUP=true;try{b.click()}finally{SUP=false}cur=v};
+  /* 화면이 바뀔 때마다(tabs 끝에서 부름) */
+  window.HSX=v=>{if(SUP||leaving){cur=v;return}const prev=cur;cur=v;if(v===prev)return;const s=H.state||{};
+    try{
+      if(v!=='home'){if(!guard)pushGuard();if(s.hsx==='view'&&s.t===T)H.replaceState(mk('view',{v}),'');else H.pushState(mk('view',{v}),'')}
+      else if(s.hsx==='view'&&s.t===T){SUP=true;H.back();setTimeout(()=>{SUP=false},500)}
+    }catch(e){}};
+  /* 홈에서 처음 누를 때 guard */
+  ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,e=>{if(e.isTrusted&&!guard&&!leaving&&box.hidden&&(H.state||{}).hsx==='base')pushGuard()},{capture:true,passive:true}));
   const box=document.createElement('div');box.className='xq';box.hidden=true;
-  box.innerHTML='<div class="xq-b" role="dialog" aria-modal="true" aria-labelledby="xqT"><p id="xqT">앱을 종료하시겠습니까?</p><div class="xq-r"><button type="button" class="xq-no">아니오</button><button type="button" class="xq-yes">예</button></div></div>';
+  box.innerHTML='<div class="xq-b" role="dialog" aria-modal="true" aria-labelledby="xqT"><p id="xqT">앱을 종료하시겠습니까?</p><p class="xq-m" hidden>브라우저 창(탭)을 닫으면 종료됩니다.</p><div class="xq-r"><button type="button" class="xq-no">아니오</button><button type="button" class="xq-yes">예</button></div></div>';
   document.body.appendChild(box);
-  const close=()=>{box.hidden=true};
-  box.querySelector('.xq-no').addEventListener('click',close);
-  box.addEventListener('click',e=>{if(e.target===box)close()});
-  box.querySelector('.xq-yes').addEventListener('click',e=>{e.stopPropagation();leaving=true;close();history.go(-(D+1));setTimeout(()=>{leaving=false},3000)},true);
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});
-  /* 바깥 화면이 뒤로 가기를 먼저 받아 페이지를 닫을 때: 브라우저 기본 확인 창(나가기/취소) */
-  addEventListener('beforeunload',e=>{if(leaving)return;e.preventDefault();e.returnValue='';return ''});
+  const m=box.querySelector('.xq-m');
+  const stay=()=>{box.hidden=true;m.hidden=true;if((H.state||{}).hsx==='base')pushGuard()};
+  box.querySelector('.xq-no').addEventListener('click',stay);
+  box.addEventListener('click',e=>{if(e.target===box)stay()});
+  box.querySelector('.xq-yes').addEventListener('click',e=>{e.stopPropagation();leaving=true;const here=location.href;
+    try{H.back()}catch(_){}
+    setTimeout(()=>{if(location.href!==here)return;try{window.close()}catch(_){}
+      setTimeout(()=>{leaving=false;m.hidden=false;box.hidden=false},300)},500)},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)stay()});
   addEventListener('popstate',e=>{
-    if(leaving)return;
-    const s=e.state;
-    if(!s||s.t!==T||typeof s.d!=='number')return;   /* 앱 안 화면 이동(#해시) */
-    D=s.d;
-    if(D>=top)return;                                /* 앞으로 가기 */
-    top=D;trusted=false;push();                       /* 나가려 함 → 덫 다시 */
-    if(!box.hidden){close();return}
-    const v=document.querySelector('.view.on');
-    if(v&&v.id!=='v-home'){const h=document.querySelector('#bnav [data-v="home"],#bnav [href="#home"]');if(h){h.click();return}}
-    box.hidden=false;box.querySelector('.xq-no').focus({preventScroll:true});
+    if(leaving)return;const s=e.state;if(!s||s.t!==T)return;
+    if(SUP&&s.hsx==='guard'){SUP=false;return}
+    if(s.hsx==='view'){box.hidden=true;go(s.v);return}
+    if(s.hsx==='guard'){guard=true;box.hidden=true;if(cur!=='home')go('home');return}
+    if(s.hsx==='base'){guard=false;if(!box.hidden){stay();return}if(cur!=='home'){go('home');return}m.hidden=true;box.hidden=false;box.querySelector('.xq-no').focus({preventScroll:true})}
   });
 }catch(e){}})();
 </script>
