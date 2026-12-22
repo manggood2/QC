@@ -2,13 +2,16 @@
 //  GET  /api/rep?op=cfg                      보고 항목 설정 (누구나)
 //  GET  /api/rep?op=mine[&week=]             내 매장의 그 주 보고          (x-k: 매장 비밀번호 해시)
 //  GET  /api/rep?op=all&week=                전 매장 그 주 보고 + 주 목록   (x-k: 본사)
-//  POST /api/rep {op:'submit',type,n,items:[{t,p}],memo}  보고 제출 (매장). p = data:image… 또는 예전 사진 주소
+//  POST /api/rep {op:'photo',d}              사진 한 장 올리기 (매장) → {url}. 한 번에 4.5MB 한도를 넘지 않게 한 장씩
+//  POST /api/rep {op:'submit',type,n,items:[{t,p}],memo}  보고 제출 (매장). p = 올린 사진 주소(또는 data:image…)
 //  POST /api/rep {op:'cfg',cfg}              보고 항목 설정 저장 (본사)
+//  POST /api/rep {op:'del',week,s,type}      보고 하나 지우기 (본사)
 import {
-  whoOf, STORES, weekOf, WEEK_RE, ID_RE, loadCfg, saveCfg, loadWeek, listWeeks, savePhoto, isOurPhoto, saveRep,
+  whoOf, STORES, weekOf, WEEK_RE, ID_RE, loadCfg, saveCfg, loadWeek, listWeeks, savePhoto, isOurPhoto, saveRep, delRep,
 } from "../lib/rep.js";
 
 const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+const memo = (v) => String(v == null ? "" : v).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 500);
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -50,6 +53,20 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, cfg });
     }
 
+    if (b.op === "photo") {
+      if (!who || who === "*") return res.status(403).json({ error: "매장 비밀번호가 맞지 않습니다. 내 설정에서 매장 비밀번호를 다시 넣어 주세요." });
+      const url = await savePhoto(b.d, weekOf(), who);
+      if (!url) return res.status(400).json({ error: "사진 형식이 올바르지 않거나 너무 큽니다" });
+      return res.status(200).json({ ok: true, url });
+    }
+
+    if (b.op === "del") {
+      if (who !== "*") return res.status(403).json({ error: "본사 비밀번호가 필요합니다" });
+      if (!WEEK_RE.test(String(b.week || "")) || !STORES().includes(b.s) || !ID_RE.test(String(b.type || ""))) return res.status(400).json({ error: "형식이 올바르지 않습니다" });
+      const ok = await delRep(b.week, b.s, b.type);
+      return res.status(ok ? 200 : 404).json(ok ? { ok: true } : { error: "이미 지워진 보고입니다" });
+    }
+
     if (b.op === "submit") {
       if (!who || who === "*") return res.status(403).json({ error: "매장 비밀번호가 맞지 않습니다. 내 설정에서 매장 비밀번호를 다시 넣어 주세요." });
       const cfg = await loadCfg();
@@ -61,11 +78,11 @@ export default async function handler(req, res) {
       for (const t of type.items) {
         const p = given.get(t);
         if (!p) continue;
-        const url = isOurPhoto(p, week, who) ? p : await savePhoto(p, week, who);
+        const url = isOurPhoto(p, who) ? p : await savePhoto(p, week, who);
         if (url) items.push({ t, p: url });
       }
       if (!items.length) return res.status(400).json({ error: "사진을 한 장 이상 넣어 주세요" });
-      const rec = { s: who, n: str(b.n, 20), week, type: type.id, title: type.title, items, need: type.items.length, memo: str(b.memo, 500), at: new Date().toISOString() };
+      const rec = { s: who, n: str(b.n, 20), week, type: type.id, title: type.title, items, need: type.items.length, memo: memo(b.memo), at: new Date().toISOString() };
       await saveRep(rec);
       return res.status(200).json({ ok: true, rec });
     }
