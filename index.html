@@ -53,7 +53,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>호우섬 주방 도우미</title>
-<meta name="claude:search" content="호우섬 주방 도우미: 예상 매출, 예상 작업, 작업 수율, 제공량, 발주표, 월말 재고조사">
+<meta name="claude:search" content="호우섬 주방 도우미: 본사 공지, 예상 매출, 예상 작업, 작업 수율, 제공량, 발주표, 월말 재고조사">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -595,7 +595,38 @@ const nOkId=g=>/^[A-Za-z0-9_-]{10,}$/.test(String(g||''));
 function nLink(box,txt){String(txt||'').split(/(https:\/\/[^\s<>"']+)/).forEach((p,i)=>{if(i%2){const a=nEl('a',null,p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';box.appendChild(a)}else if(p)box.appendChild(document.createTextNode(p))})}
 function nBadge(){const b=$('nBadge');if(!b)return;const seen=ls(NSEEN)||'',n=(NT||[]).filter(x=>String(x.t||'')>seen).length;b.textContent=n;b.hidden=!n||S.view==='notice'}
 function nMark(){const mx=(NT||[]).reduce((m,x)=>String(x.t||'')>m?String(x.t):m,'');if(mx&&mx>(ls(NSEEN)||''))lss(NSEEN,mx);nBadge()}
+/* 12/22: claude.ai 보안 규칙이 docs.google.com 스크립트(JSONP)를 소리 없이 막아 공지가 안 뜸 →
+   claude.ai 안에서는 이 앱 저장소 문서 pub/notices {rows:[암호문…],at}에서 읽는다(관리자만 쓰기).
+   관리자(편집 권한)가 열면 공지 시트를 Google Sheets 커넥터로 읽어 그 문서에 넣는다. 밖(파일로 열기)에서는 예전처럼 JSONP. */
+let NDB=null,NDBON=null,NSYNC=0,NSRV=null;
+async function nDbStart(force){
+  if(!NDBON)NDBON=(async()=>{let d=null;try{d=await window.claude.use('db')}catch(_){}
+    if(!d){NERR='공지를 불러오지 못했습니다. claude.ai에 로그인했는지 확인해 주세요.';if(S.view==='notice')renderNotice();return}
+    NDB=d;setTimeout(()=>{if(!NR){NERR='공지를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.';if(S.view==='notice')renderNotice()}},15000);
+    try{d.doc('pub/notices').onSnapshot(sn=>{const fc=sn.metadata&&sn.metadata.fromCache;
+      if(!sn.exists){if(fc)return;NSRV=[];NR=[]}else{const x=sn.data()||{};NR=(Array.isArray(x.rows)?x.rows:[]).filter(v=>typeof v==='string'&&v.startsWith('v1:'));if(!fc)NSRV=NR}
+      NERR='';NAT=Date.now();nDec()},()=>{if(!NR){NERR='공지를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.';if(S.view==='notice')renderNotice()}})}catch(_){}})();
+  await NDBON;
+  if(NDB&&(force||Date.now()-NSYNC>30000)){NSYNC=Date.now();nAdminSync()}}
+let NSP=null;
+function nAdminSync(){return NSP||(NSP=nAdminSync0().finally(()=>{NSP=null}))}
+async function nAdminSync0(){
+  try{const cl=window.claude,u=await cl.use('user');if(!u)return {st:'nouser'};const me=await u.me();if(!me||!me.canEdit)return {st:'notadmin'};
+    const m=await cl.use('mcp');if(!m)return {st:'nomcp'};
+    const r=await m.callTool('Google Sheets','get_values',{spreadsheetId:NSH,range:'시트1!A1:A121'},{cache:{staleTime:0,gcTime:600000,refresh:true}});
+    const p=r&&r.payload;if(!p||!Array.isArray(p.values)||!p.values.length||(p.values[0]||[])[0]!=='data')return {st:'readfail'};/* 시트를 제대로 못 읽으면 저장소를 건드리지 않음 */
+    const rows=p.values.slice(1).map(x=>x&&x[0]).filter(v=>typeof v==='string'&&v.startsWith('v1:'));
+    if(!NDB)return {st:'nodb'};
+    if(NSRV&&JSON.stringify(NSRV)===JSON.stringify(rows))return {st:'same',n:rows.length};
+    await NDB.doc('pub/notices').set({rows,at:new Date().toISOString()});return {st:'ok',n:rows.length}}
+  catch(e){return {st:'err',code:String((e&&(e.code||e.message))||'').slice(0,80)}}}
+/* 품질관리 앱이 공지를 저장하면 이 앱을 잠깐 띄워(embed, input {hsSync}) 바로 맞추고 결과를 알려 준다(12/22) */
+(async()=>{const cl=window.claude;if(!cl||!cl.use)return;let em=null;try{em=await cl.use('embed')}catch(_){}
+  if(!em||!em.input)return;
+  const go=async x=>{if(!x||!x.hsSync)return;await nDbStart(false);let r=NDB?await nAdminSync():{st:'nodb'};try{em.emit({hsNotice:r,k:x.hsSync})}catch(_){}};
+  try{go(em.input())}catch(_){}try{em.onInput&&em.onInput(go)}catch(_){}})();
 function nLoad(force){
+  if(window.claude&&window.claude.use){nDbStart(force);return}
   if(NBUSY||(!force&&Date.now()-NAT<30000))return;NBUSY=true;
   const cb='__hsN'+Date.now(),sc=document.createElement('script');let done=false;
   const fin=()=>{done=true;NBUSY=false;try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove()};
