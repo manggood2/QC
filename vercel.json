@@ -1,6 +1,24 @@
 {
-  "headers": [{"source": "/(.*)", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
+  ],
   "functions": {
-    "api/*.js": { "maxDuration": 30 }
-  }
+    "api/*.js": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/rep",
+      "destination": "/index.html"
+    }
+  ]
 }

@@ -765,7 +765,7 @@ $('pwGo').onclick=async()=>{$('pwMsg').textContent='확인 중…';const pw=$('p
 $('pwOut').onclick=()=>{try{localStorage.removeItem('hs.pw')}catch(e){}lockAll();if(typeof repBadge==='function')repBadge();nDec();locks();who();setup();today();yld();renderOrder();$('pwMsg').textContent='이 기기에서 잠갔습니다.'};
 function afterUnlock(){initR();nDec();who();setup();yld();renderOrder();if(typeof repLoad==='function'){RP.mine={};RP.mineFor=null;RP.draft={};RP.adm=null;RP.admWeek=null;repLoad(true)}if(U.s&&U.n&&S.view==='setup'){S.view='home';tabs()}if(REP_GO&&REP_ON)repGo()}
 /* 품질관리 앱 '보고' 아이콘(본사 전용)에서 열면(#rep) 본사 보고 관리자 화면으로. 이 기기가 매장으로 열려 있으면 본사 비밀번호를 받음 */
-let REP_GO=location.hash==='#rep';
+let REP_GO=location.hash==='#rep'||/^\/rep\/?$/.test(location.pathname)||/[?&]rep\b/.test(location.search);/* 링크를 거치며 #이 빠질 수 있어 주소 /rep 도 받음 */
 function repGo(){if(WHO==='*'){REP_GO=false;S.view='rep';tabs();return}
   S.view='setup';tabs();$('pwMsg').textContent=(WHO?`지금은 ${SN[WHO]||WHO} 비밀번호로 열려 있습니다. `:'')+'본사 보고는 본사 비밀번호로 봅니다. 본사 비밀번호를 넣고 [열기]를 누르세요.';try{$('pw').focus()}catch(e){}}
 
