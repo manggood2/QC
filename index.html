@@ -48,6 +48,7 @@
 .nimg{display:block;max-width:100%;border-radius:10px;margin-top:10px;background:var(--line)}
 .ohist{display:flex;flex-wrap:nowrap;gap:5px;overflow:hidden;flex:1 1 0;min-width:0}.ohist[hidden]{display:none}.ohist button{flex:none;min-height:40px;padding:0 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}.ohist button.on{background:var(--green);border-color:var(--green);color:#fff}
 /* 12/23 대표님: ‹ 홈 버튼 뺌 — 줄에 보이는 게 없으면 줄 자체를 숨김 */.subbar:not(:has(> :not([hidden]):not(:empty))){display:none}
+/* 12/23 대표님: 요일 줄은 [예상 매출|매출 계산] 아래 */.subbar .days{flex-basis:100%;justify-content:center;padding:0;margin:0}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="ko">
@@ -317,11 +318,10 @@ td.c,th.c{text-align:center}
 <header class="top">
   <div class="hd"><img class="logo" alt="" hidden><div class="hdt"><h1>호우섬 주방 도우미</h1>
   <p class="who" id="who"></p></div></div>
-  <div class="days" id="days" role="group" aria-label="요일" hidden></div>
 </header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24934f"/><stop offset="1" stop-color="#12603a"/></linearGradient></defs></svg>
 <main>
-  <div class="subbar" id="subbar" hidden><div class="ohist" id="oHist" hidden aria-label="지난 발주"></div><nav class="seg" id="seg"></nav></div>
+  <div class="subbar" id="subbar" hidden><div class="ohist" id="oHist" hidden aria-label="지난 발주"></div><nav class="seg" id="seg"></nav><div class="days" id="days" role="group" aria-label="요일" hidden></div></div>
   <div class="ochips stpick" id="stPick" hidden aria-label="볼 매장"></div>
   <section class="view" id="v-home">
     <div class="home">
