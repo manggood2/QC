@@ -144,6 +144,18 @@ select:focus,input:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 .wk.on .tr i{background:var(--org)}
 .wk.on b{color:var(--org)}
 .wk span{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 매장 앱: 금액 대신 바쁨 단계(한산~비상). 요일을 가로로 */
+.wkrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wkrow .wk{display:block;text-align:center;padding:6px 0 8px;gap:0;border:1.5px solid transparent}
+.wkrow .wk.on{border-color:var(--org)}
+.wkrow .wk span{text-align:center}
+.wkrow .wk b{display:block;font-size:15px;line-height:1.2}
+.wkrow .wk small{display:block;font-size:12px;font-weight:400;color:var(--mute);line-height:1.3;min-height:1.3em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wkrow .wk em{display:block;font-style:normal;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.lv{display:block;margin:5px 3px 3px;padding:5px 0;border-radius:8px;font-weight:800;font-size:15px;line-height:1.2;white-space:nowrap}
+.lvt{display:inline-block;padding:2px 14px;border-radius:10px;font-style:normal}
+.lv0{background:#dfe9f5;color:#2b5a8a}.lv1{background:#e6f0f7;color:#36678f}.lv2{background:#e4f2e8;color:#2c6b45}.lv3{background:#ecefed;color:#3f4a44}
+.lv4{background:#fff0cf;color:#8a5a00}.lv5{background:#ffdcc0;color:#a2430d}.lv6{background:#f9c8c2;color:#a3221a}
 .rec{min-height:36px;padding:0 12px;border-radius:9px;border:1.5px solid var(--leaf);background:var(--bg);color:var(--leaf);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .wy{font-weight:700;color:var(--leaf)}
 .wy.lo{color:var(--org)}
@@ -332,7 +344,7 @@ td.c,th.c{text-align:center}
     <div class="lock" data-lock>매출·판매량 예상은 매장 비밀번호를 넣어야 볼 수 있습니다. <button class="go" data-golock>비밀번호 입력 →</button></div>
     <div data-open hidden>
       <div class="stats" id="fStats"></div>
-      <div class="box" style="margin-bottom:20px"><h3>요일별 예상 매출</h3><div id="fWeek"></div></div>
+      <div class="box" style="margin-bottom:20px"><h3>요일별 예상 바쁨</h3><p class="meta" style="margin:-4px 0 10px">평일(월~목) 평균 대비 · 한산 · 한가 · 여유 · 보통 · 분주 · 바쁨 · 비상</p><div id="fWeek"></div></div>
       <div class="grid">
         <div class="box"><h3>예상 메뉴 판매량</h3><p class="meta" style="margin:0 0 8px">세트 구성품 포함, 1인분 환산</p><div class="scroll"><table id="fMenu"></table></div></div>
         <div class="box"><h3>필요 작업량</h3><p class="meta" style="margin:0 0 8px">위 판매량을 만들기 위한 반제품</p><div class="scroll"><table id="fPrep"></table></div></div>
@@ -545,7 +557,7 @@ function today(){
   if(!U.s){$('tTitle').textContent='매장 비밀번호를 먼저 넣어 주세요';$('tSub').textContent='';$('tStats').innerHTML='';$('tList').innerHTML='';$('tCat').innerHTML='';$('tRaw').innerHTML='';return}
   const ck=CK(U.s),k=ck!=null?ck:KD()[S.day],isT=S.day===TODOW,done=isT?(ls(dkey())||{}):{},it=items();
   $('tTitle').textContent=ck!=null?`${SN[U.s]} · 매출 ${won(CALC.a)} 기준 예상 작업`:`${SN[U.s]} · ${dLab(S.day)} 예상 작업`;
-  const own=!!P.dowS[U.s],ln=P.lunch[U.s];$('tSub').innerHTML=`${ck!=null?`매출 계산에 넣은 ${won(CALC.a)} 기준입니다(기준 일평균의 ${f1(k)}배, 요일·월·공휴일 계수 대신 사용). <button class="go" id="tCalcOff">예상 매출 기준으로 되돌리기</button>`:esc(kTxt(S.day,k,own))}${ln?` 점심 매출 비중 ${Math.round(ln*100)}% → 점심 전까지 약 ${Math.round(ln*100)}%는 준비해 두세요.`:''} ${isT?'끝낸 작업을 눌러 체크하세요.':'다른 요일은 계획 확인용입니다.'}`;
+  const own=!!P.dowS[U.s],ln=P.lunch[U.s];$('tSub').innerHTML=`${ck!=null?`매출 계산에 넣은 ${won(CALC.a)} 기준입니다(${lvOf(k).t}, 요일·월·공휴일 계수 대신 사용). <button class="go" id="tCalcOff">예상 매출 기준으로 되돌리기</button>`:esc(kTxt(S.day,k,own))}${ln?` 점심 매출 비중 ${Math.round(ln*100)}% → 점심 전까지 약 ${Math.round(ln*100)}%는 준비해 두세요.`:''} ${isT?'끝낸 작업을 눌러 체크하세요.':'다른 요일은 계획 확인용입니다.'}`;
   const nd=it.filter(i=>done[i.c]).length;
   $('tStats').innerHTML=`<div><b>${it.length}</b><span>반제품 작업</span></div><div><b>${nd}</b><span>완료</span></div><div><b>${f1(it.reduce((a,i)=>a+i.kg,0))}kg</b><span>반제품 합계</span></div>`;
   const card=i=>{const full=Math.floor(i.rec),part=i.rec-full,pans=[...Array(full)].map(()=>'<span class="pan" style="--f:100%"></span>').join('')+(part?`<span class="pan" style="--f:${part*100}%"></span>`:'');
@@ -756,15 +768,19 @@ function repGo(){if(WHO==='*'){REP_GO=false;S.view='rep';tabs();return}
 
 /* 한눈에 예상 */
 const won=x=>x>=1e4?`${f0(x/1e4)}만 원`:`${f0(x)}원`;
+/* 바쁨 단계: 그 매장 평일(월~목) 평균 대비 배수. 금액은 본사 품질관리 앱에서만 보인다(12/23) */
+const LV=[[.7,'한산'],[.85,'한가'],[.95,'여유'],[1.15,'보통'],[1.4,'분주'],[1.9,'바쁨'],[1/0,'비상']];
+const WDB=()=>{const k=KD0();return ((k['월']+k['화']+k['수']+k['목'])/4)||1};
+const lvOf=k=>{const r=k/WDB(),i=LV.findIndex(([t])=>r<t);return {r,i,t:LV[i][1]}};
 function fc(){
   if(R)calc();
   if(!R||!R.fc||!U.s)return;const F=R.fc[U.s];if(!F){$('fStats').innerHTML='<p class="meta">이 매장의 예상 데이터가 없습니다.</p>';return}
   const K=KD(),k=K[S.day],it=items();
   $('fTitle').textContent=`${SN[U.s]} · ${dLab(S.day)} 예상 매출`;
   const menus=F.menu.map(([n,q,c])=>[n,q*k,c]),tot=menus.reduce((a,m)=>a+m[1],0);
-  $('fStats').innerHTML=`<div><b>${won(F.amt*k)}</b><span>예상 매출</span></div><div><b>${f0(tot)}인분</b><span>예상 메뉴 판매</span></div><div><b>${it.length}개 · ${f1(it.reduce((a,i)=>a+i.kg,0))}kg</b><span>반제품 작업</span></div>`;
-  const mx=Math.max(...DAYS.map(d=>K[d]));
-  $('fWeek').innerHTML=WK.map(d=>`<div class="wk ${d===S.day?'on':''}" data-d="${d}"><b>${d}${d===TODOW?'·오늘':''} <small style="font-weight:400;display:block">${dOf(d).getMonth()+1}/${dOf(d).getDate()}${hOf(d)?' <span style="color:#c0392b">'+esc(hOf(d)[0])+'</span>':''}</small></b><div class="tr"><i style="width:${K[d]/mx*100}%"></i></div><span>${won(F.amt*K[d])}</span></div>`).join('');
+  const L=lvOf(k);
+  $('fStats').innerHTML=`<div><b><i class="lvt lv${L.i}">${L.t}</i></b><span>평일 평균의 ${f1(L.r)}배</span></div><div><b>${f0(tot)}인분</b><span>예상 메뉴 판매</span></div><div><b>${it.length}개 · ${f1(it.reduce((a,i)=>a+i.kg,0))}kg</b><span>반제품 작업</span></div>`;
+    $('fWeek').className='wkrow';$('fWeek').innerHTML=WK.map(d=>{const L=lvOf(K[d]),h=hOf(d);return `<div class="wk ${d===S.day?'on':''}" data-d="${d}"><b>${d}</b><small>${d===TODOW?'오늘':`${dOf(d).getMonth()+1}/${dOf(d).getDate()}`}</small><small style="color:#c0392b">${h?esc(h[0]):''}</small><span class="lv lv${L.i}">${L.t}</span><em>${f1(L.r)}배</em></div>`}).join('');
   $('fMenu').innerHTML='<tr><th>메뉴</th><th class="n">예상(인분)</th></tr>'+GRP(menus.filter(m=>m[1]>=0.5),m=>m[2]).map(([c,a])=>TH(c,f0(a.reduce((s,m)=>s+m[1],0)),2)+a.map(([n,q])=>`<tr><td>${MN(n)}</td><td class="n">${f0(q)}</td></tr>`).join('')).join('');
   $('fPrep').innerHTML='<tr><th>반제품</th><th class="n">배치</th><th class="n">kg</th></tr>'+GRP(it,x=>P.hcCat[x.c]).map(([c,a])=>`<tr class="gr"><td colspan="2">${c}</td><td class="n">${f1(a.reduce((s,i)=>s+i.kg,0))}</td></tr>`+a.map(i=>`<tr><td>${esc(i.n)}</td><td class="n"><b>${i.rec}</b></td><td class="n">${f1(i.kg)}</td></tr>`).join('')).join('');
 }
@@ -784,12 +800,12 @@ function calc(){
   <div class="box"><h3>예상 메뉴 판매량</h3><p class="meta" style="margin:0 0 8px">세트 구성품 포함, 1인분 환산</p><div class="scroll"><table id="cMenu"></table></div></div>
   <div class="box"><h3>필요 작업량</h3><p class="meta" style="margin:0 0 8px">위 판매량을 만들기 위한 반제품</p><div class="scroll"><table id="cPrep"></table></div></div>
 </div>`;
-  if(!amt){$('cLink').textContent='';$('cStats').innerHTML=`<div><b>${won(F.amt)}</b><span>${esc(SN[C.s])} 기준 일평균 매출</span></div><div><b>—</b><span>매출액을 넣으면 계산됩니다</span></div>`;$('cMenu').innerHTML='';$('cPrep').innerHTML='';return}
+  if(!amt){$('cLink').textContent='';$('cStats').innerHTML=`<div><b>—</b><span>매출액을 넣으면 계산됩니다</span></div>`;$('cMenu').innerHTML='';$('cPrep').innerHTML='';return}
   const r=amt/F.amt;
   $('cLink').textContent='예상 작업 탭에도 이 매출 기준으로 반영됐습니다.';
   const menus=F.menu.map(([n,q,c])=>[n,q*r,c]),tot=menus.reduce((a,m)=>a+m[1],0);
   const it=(P.prep[C.s]||[]).map(([c,kg])=>{const [n,spec]=P.hc[c];const kgd=kg*r,b=kgd*1000/spec;return{c,n,kg:kgd,rec:Math.max(.5,Math.ceil(b*2)/2)}}).sort((a,b)=>b.kg-a.kg);
-  $('cStats').innerHTML=`<div><b>${won(amt)}</b><span>입력 매출 (기준 일평균의 ${f1(r)}배)</span></div><div><b>${f0(tot)}인분</b><span>예상 메뉴 판매</span></div><div><b>${it.length}개 · ${f1(it.reduce((a,i)=>a+i.kg,0))}kg</b><span>반제품 작업</span></div>`;
+  $('cStats').innerHTML=`<div><b>${won(amt)}</b><span>입력 매출 · ${lvOf(r).t}</span></div><div><b>${f0(tot)}인분</b><span>예상 메뉴 판매</span></div><div><b>${it.length}개 · ${f1(it.reduce((a,i)=>a+i.kg,0))}kg</b><span>반제품 작업</span></div>`;
   $('cMenu').innerHTML='<tr><th>메뉴</th><th class="n">예상(인분)</th></tr>'+GRP(menus.filter(m=>m[1]>=0.5),m=>m[2]).map(([c,a])=>TH(c,f0(a.reduce((s,m)=>s+m[1],0)),2)+a.map(([n,q])=>`<tr><td>${MN(n)}</td><td class="n">${f0(q)}</td></tr>`).join('')).join('');
   $('cPrep').innerHTML='<tr><th>반제품</th><th class="n">배치</th><th class="n">kg</th></tr>'+GRP(it,x=>P.hcCat[x.c]).map(([c,a])=>`<tr class="gr"><td colspan="2">${c}</td><td class="n">${f1(a.reduce((s,i)=>s+i.kg,0))}</td></tr>`+a.map(i=>`<tr><td>${esc(i.n)}</td><td class="n"><b>${i.rec}</b></td><td class="n">${f1(i.kg)}</td></tr>`).join('')).join('');
 }
