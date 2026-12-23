@@ -494,7 +494,7 @@ function formUrl(f,vals){
 /* 누르는 즉시 제출되는 설문 주소 (설문 화면에서 [제출]을 다시 누를 필요 없음) */
 function formSend(f,vals){if(!f||!f.url)return null;const q=Object.entries(vals).filter(([k])=>f.f[k]).map(([k,v])=>'entry.'+f.f[k]+'='+encodeURIComponent(v)).join('&');return f.url.replace(/\/viewform.*$/,'/formResponse')+'?'+q+'&submit=Submit'}
 const rkey=()=>'hs.rep.'+U.s+'.'+TODAY;
-function who(){if(WHO==='*'){$('who').innerHTML='<b>본사</b>'+(U.s?` · ${esc(SN[U.s])} 보는 중`:'');return}$('who').innerHTML=U.s?`<b></b> · ${esc(SN[U.s])}`:'매장 비밀번호를 넣어 주세요';if(U.s)$('who').querySelector('b').textContent=U.n||'이름 미입력'}
+function who(){if(WHO==='*'){$('who').innerHTML='<b></b> · 본사'+(U.s?` · ${esc(SN[U.s])} 보는 중`:'');$('who').querySelector('b').textContent=U.n||'이름 미입력';return}$('who').innerHTML=U.s?`<b></b> · ${esc(SN[U.s])}`:'매장 비밀번호를 넣어 주세요';if(U.s)$('who').querySelector('b').textContent=U.n||'이름 미입력'}
 const SEC={sales:[['fc','예상 매출'],['calc','매출 계산']],work:[['today','예상 작업'],['batch','작업 수율'],['portion','제공량']]};
 const GOF=v=>({fc:'sales',calc:'sales',today:'work',batch:'work',portion:'work'})[v]||v;
 let LASTV=null;
