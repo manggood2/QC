@@ -763,7 +763,8 @@ $('pList').onclick=e=>{const b=e.target.closest('button');if(!b)return;PS.menu=b
 $('pCard').onclick=e=>{if(e.target.id==='pHalf'){PS.half=!PS.half;portion()}};
 $('pwGo').onclick=async()=>{$('pwMsg').textContent='확인 중…';const pw=$('pw').value.trim();if(pw&&await unlock(pw)){lss('hs.pw',pw);$('pw').value='';$('pwMsg').textContent=WHO==='*'?'본사 비밀번호로 열렸습니다. 아래에서 볼 매장을 고르세요.':`${SN[WHO]} 비밀번호로 열렸습니다.`;afterUnlock()}else $('pwMsg').textContent='비밀번호가 맞지 않습니다. 본사에서 받은 매장 비밀번호를 확인해 주세요.'};
 $('pwOut').onclick=()=>{try{localStorage.removeItem('hs.pw')}catch(e){}lockAll();if(typeof repBadge==='function')repBadge();nDec();locks();who();setup();today();yld();renderOrder();$('pwMsg').textContent='이 기기에서 잠갔습니다.'};
-function afterUnlock(){initR();nDec();who();setup();yld();renderOrder();if(typeof repLoad==='function'){RP.mine={};RP.mineFor=null;RP.draft={};RP.adm=null;RP.admWeek=null;repLoad(true)}if(U.s&&U.n&&S.view==='setup'){S.view='home';tabs()}}
+function afterUnlock(){initR();nDec();who();setup();yld();renderOrder();if(typeof repLoad==='function'){RP.mine={};RP.mineFor=null;RP.draft={};RP.adm=null;RP.admWeek=null;repLoad(true)}if(U.s&&U.n&&S.view==='setup'){S.view='home';tabs()}if(REP_GO&&REP_ON){REP_GO=false;S.view='rep';tabs()}}
+let REP_GO=location.hash==='#rep';/* 품질관리 앱 '보고' 아이콘에서 열면 바로 본사 보고 */
 
 /* 한눈에 예상 */
 const won=x=>x>=1e4?`${f0(x/1e4)}만 원`:`${f0(x)}원`;
