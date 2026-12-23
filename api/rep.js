@@ -1,6 +1,6 @@
 // 본사 보고 API (하나의 주소로 처리)
 //  GET  /api/rep?op=cfg                      보고 항목 설정 (누구나)
-//  GET  /api/rep?op=mine[&week=]             내 매장의 그 주 보고          (x-k: 매장 비밀번호 해시)
+//  GET  /api/rep?op=mine[&week=]             내 매장의 그 주 보고 + 설정(cfg) (x-k: 매장 비밀번호 해시)
 //  GET  /api/rep?op=all&week=                전 매장 그 주 보고 + 주 목록   (x-k: 본사)
 //  POST /api/rep {op:'photo',d}              사진 한 장 올리기 (매장) → {url}. 한 번에 4.5MB 한도를 넘지 않게 한 장씩
 //  POST /api/rep {op:'submit',type,n,items:[{t,p}],memo}  보고 제출 (매장). p = 올린 사진 주소(또는 data:image…)
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
       if (op === "mine") {
         if (!who || who === "*") return res.status(403).json({ error: "매장 비밀번호가 맞지 않습니다" });
         const cfg = await loadCfg();
-        return res.status(200).json({ week, reps: await loadWeek(week, [who], cfg.types.map((t) => t.id)) });
+        return res.status(200).json({ week, cfg, reps: await loadWeek(week, [who], cfg.types.map((t) => t.id)) });
       }
       if (op === "all") {
         if (who !== "*") return res.status(403).json({ error: "본사 비밀번호가 필요합니다" });
