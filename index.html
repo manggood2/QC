@@ -661,7 +661,7 @@ document.addEventListener('change',e=>{if(e.target.id==='yrItem'){YRS.i=e.target
 
 const YR_RAW=()=>P.items;
 const YR_CAN=()=>!!U.s&&WHO!=='*';
-const YR_LOCK=()=>WHO==='*'?'본사는 품질관리 앱 [기록] 탭(매장 마감 보고)에서 수율 기록을 봅니다.':'매장 비밀번호를 먼저 넣어 주세요.';
+const YR_LOCK=()=>WHO==='*'?'본사는 품질관리 앱 [기록] 탭에서 확인':'매장 비밀번호를 먼저 넣어 주세요.';
 function YR_ADD(r){const L=ylogs(),t=new Date(),hm=`${pad(t.getHours())}:${pad(t.getMinutes())}`;L.unshift({id:Date.now().toString(36),t:`${pad(t.getMonth()+1)}/${pad(t.getDate())} ${hm}`,hm,d:TODAY,s:U.s,n:r.n,g:r.g||'',p:r.b?(r.a/r.b*100).toFixed(1):null,b:r.b,a:r.a,th:r.th!=null?Math.round(r.th*100):null,m:r.m||''});lss('hs.ylog',L.slice(0,300));report()}
 const YR_SAVED=()=>'저장 완료 · 마감 때 본사로 전송';
 function YR_LIST(){const sent=ls(rkey())||'';$('yrNote').textContent='[오늘 마감 완료] 때 본사로 전송 · 오늘 기록은 지우기 가능';
@@ -804,7 +804,7 @@ function report(){
   const sent=ls(rkey());$('barTxt').textContent=`오늘 완료 ${dn.length}/${all.length} · 수율 ${Y.length}건`+(SK?(SK.n?` · 재고 ${SK.n}품목`:'')+(SK.hn?` · 반제품 ${SK.hn}종`:''):'')+(sent?` · ${sent} 완료함`:'');
   const url=formSend(FORMS.done,{store:SN[U.s],worker:U.n||'',date:TODAY,done:dn.map(i=>`${i.n} ${i.rec}배`).join('\n'),count:String(dn.length),todo:td.map(i=>`${i.n} ${i.rec}배`).join('\n'),memo});
   const a=$('dSend');if(url&&U.n){a.href=url;a.removeAttribute('aria-disabled');a.textContent=sent?'재완료':'오늘 마감 완료'}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.textContent=!U.n?'이름 설정 필요':'설문 연결 전'}
-  if(S.view==='order'&&OS.h){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.textContent='발주완료';$('barTxt').textContent=`${ohLab(OS.h)} 발주 내역 (보기 전용)`}else if(S.view==='order'){const dn=ohDoneT();a.removeAttribute('href');a.removeAttribute('aria-disabled');a.textContent=dn?'발주완료 ✓':'발주완료';const o=ls(oKey())||{},q=o.q||{},n=Object.keys(q).filter(i=>oHas(q[i])).length;$('barTxt').textContent=`${(OS.d||TODAY)===TODAY?'오늘':ohLab(OS.d)} 발주 ${n}품목`+(dn?` · ${dn} 완료`:'')}
+  if(S.view==='order'&&OS.h){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.textContent='발주완료';$('barTxt').textContent=`${ohLab(OS.h).replace(' ','(')+')'} 발주 내역 · 보기 전용`}else if(S.view==='order'){const dn=ohDoneT();a.removeAttribute('href');a.removeAttribute('aria-disabled');a.textContent=dn?'발주완료 ✓':'발주완료';const o=ls(oKey())||{},q=o.q||{},n=Object.keys(q).filter(i=>oHas(q[i])).length;$('barTxt').textContent=`${(OS.d||TODAY)===TODAY?'오늘':ohLab(OS.d).replace(' ','(')+')'} 발주 ${n}품목`+(dn?` · ${dn} 완료`:'')}
 }
 function wyield(name){const L=ylogs().filter(l=>l.n===name&&l.b>0&&l.a>0);if(!L.length)return null;return{p:L.reduce((s,l)=>s+l.a,0)/L.reduce((s,l)=>s+l.b,0),k:L.length}}
 let OPEN=-1,HL=[];
