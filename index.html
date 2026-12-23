@@ -349,22 +349,22 @@ td.c,th.c{text-align:center}
   </section>
   <section class="view" id="v-fc">
     <h2 id="fTitle">매출 예보</h2>
-    <p class="sub" id="fSub">요일을 고르면 그날의 예상 매출, 메뉴별 예상 판매량, 필요한 작업량을 한 번에 봅니다.</p>
+    <p class="sub" id="fSub">요일별 예상 매출·판매량·작업량</p>
     <div class="lock" data-lock>매출·판매량 예상은 매장 비밀번호를 넣어야 볼 수 있습니다. <button class="go" data-golock>비밀번호 입력 →</button></div>
     <div data-open hidden>
       <div class="stats" id="fStats"></div>
       <div class="box" style="margin-bottom:20px"><div id="fWeek"></div></div>
       <div class="grid">
-        <div class="box"><h3>예상 메뉴 판매량</h3><p class="meta" style="margin:0 0 8px">세트 구성품 포함, 1인분 환산</p><div class="scroll"><table id="fMenu"></table></div></div>
-        <div class="box"><h3>필요 작업량</h3><p class="meta" style="margin:0 0 8px">위 판매량을 만들기 위한 반제품</p><div class="scroll"><table id="fPrep"></table></div></div>
+        <div class="box"><h3>예상 메뉴 판매량</h3><p class="meta" style="margin:0 0 8px">세트 포함, 1인분 기준</p><div class="scroll"><table id="fMenu"></table></div></div>
+        <div class="box"><h3>필요 작업량</h3><p class="meta" style="margin:0 0 8px">위 판매량에 필요한 반제품</p><div class="scroll"><table id="fPrep"></table></div></div>
       </div>
-      <p class="note">예상 매출·판매량 = 26년 8~11월(잠실롯데캐슬 11/16~30; 12월 신메뉴 산미탕면·닭고기비빔면은 출시일 12/10~22) 일평균 × 매장 요일 계수 × 월 계수. 월 계수는 매장별 26년 1~11월 실적(요일 차이 보정), 12월은 25년 12월 실적 × 최근 성장률 기준입니다. POS 매출 기준(부가세 포함), 판매중지 메뉴 제외. 평일 공휴일은 주말 수준, 12/24·12/25·12/31은 25년 실적 배수, 설·추석 전날·당일은 작년 휴점 매장을 휴점으로 반영합니다(27년 공휴일까지). 행사·날씨는 반영되지 않습니다. 요일은 오늘부터 7일 안의 날짜입니다.</p>
+      <p class="note">26년 8~11월 일평균 × 요일·월 계수 · 공휴일 반영, 행사·날씨 미반영</p>
     </div>
   </section>
 
   <section class="view" id="v-calc">
     <h2>매출 입력</h2>
-    <p class="sub">매출액을 넣으면 로그인한 매장 기준으로 그 매출에 맞는 메뉴별 예상 판매량과 필요한 작업량이 나옵니다.</p>
+    <p class="sub">매출액 입력 시 예상 판매량 및 작업량 표기</p>
     <div class="lock" data-lock>매출·판매량 계산은 매장 비밀번호를 넣어야 볼 수 있습니다. <button class="go" data-golock>비밀번호 입력 →</button></div>
     <div data-open hidden>
       <div class="row">
@@ -372,7 +372,7 @@ td.c,th.c{text-align:center}
         <label>매출액(만 원)<input id="cAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 350" style="width:200px"></label>
       </div>
       <div id="cOut"></div>
-      <p class="note">매출액은 만 원 단위로 넣습니다(350 = 350만 원). 내 매장 매출을 넣으면 예상 작업 탭도 이 매출 기준으로 바뀝니다(지우면 원래 예상으로 돌아감). 입력한 매출액 ÷ 이 매장 기준 일평균 매출(26년 8~11월, 잠실롯데캐슬 11/16~30)을 배수로 삼아, 기준 일평균 판매량·작업량에 곱합니다. 메뉴 구성 비율은 기준 기간 평균과 같다고 봅니다. POS 매출 기준(부가세 포함), 판매중지 메뉴 제외.</p>
+      <p class="note">만 원 단위 입력(350 = 350만 원) · 입력하면 예상 작업도 이 매출 기준</p>
     </div>
   </section>
 
@@ -384,13 +384,13 @@ td.c,th.c{text-align:center}
       <div><div class="osticky"><div class="ochips ot" id="tCat" aria-label="분류로 이동"></div></div><div id="tList"></div></div>
       <div class="box"><h3>원재료 손질량</h3><p class="meta" style="margin:0 0 8px">손질 전 원물 무게 기준</p><div class="scroll"><table id="tRaw"></table></div></div>
     </div>
-    <p class="note">작업량은 26년 판매량(8~11월, 잠실롯데캐슬은 오픈 후 11/16~30, 12월 신메뉴 산미탕면·닭고기비빔면은 출시일 12/10~22)의 일평균에 매장별 요일 계수(26년 1~11월 일별 매출, 잠실롯데캐슬은 전체 평균)와 월 계수를 곱한 값입니다. 레시피 이론수율 기준이며 판매중지 메뉴는 뺐습니다.</p>
+    <p class="note">26년 판매 일평균 × 요일·월 계수 · 이론수율 기준</p>
   </section>
 
 
   <section class="view" id="v-batch">
     <h2>재료 계산</h2>
-    <p class="sub">배치 수를 고르면 재료 g과 필요 원물(손질 전 무게)이 계산됩니다.</p>
+    <p class="sub">배치 수 선택 시 재료량 및 필요 원물 표기</p>
     <div class="lock" data-lock>매장 비밀번호를 넣어야 볼 수 있습니다. <button class="go" data-golock>비밀번호 입력 →</button></div>
     <div data-open hidden>
       <div class="row">
@@ -400,7 +400,7 @@ td.c,th.c{text-align:center}
         <label>완성 기준량(kg)<input id="bKg" type="number" step="0.1" min="0" inputmode="decimal" style="width:120px"></label>
       </div>
       <div class="box"><h3 id="bHead"></h3><div class="scroll"><table id="bTab"></table></div></div><div id="bInfo"></div>
-      <p class="note">필요 원물 = 레시피 재료량 ÷ 이론수율(손질하기 전 원물 무게). 예전에 이 기기에서 기록한 작업수율이 있는 재료는 그 평균으로 계산합니다.</p>
+      <p class="note">필요 원물 = 레시피 재료량 ÷ 이론수율</p>
     </div>
     <div hidden><!-- 12/23: 수율 기록 탭으로 옮김 --><h3 style="margin:28px 0 4px;font-size:20px">다른 품목 수율 기록</h3>
     <p class="sub">반제품 배치에 들어가지 않는 품목(청경채, 배추, 공심채 등)은 여기서 손질 전·후 무게를 넣고 보냅니다.</p>
@@ -431,7 +431,7 @@ td.c,th.c{text-align:center}
 
   <section class="view" id="v-yrec">
     <h2>수율 기록</h2>
-    <p class="sub">수율이 평소와 다르거나 중요한 원물은 손질 전·후 무게를 기록해 주세요. 특이사항만 적어도 됩니다.</p>
+    <p class="sub">수율 특이사항·중요 원물 손질 전·후 무게 기록</p>
     <p class="lock" id="yrLock" hidden></p>
     <div class="box yrf" id="yrForm">
       <div class="yrh">품목 분류</div>
@@ -456,10 +456,10 @@ td.c,th.c{text-align:center}
   </section>
   <section class="view" id="v-setup">
     <h2>내 설정</h2>
-    <p class="sub">처음 한 번만 넣으면 이 기기에서는 매장과 이름이 자동으로 들어갑니다.</p>
+    <p class="sub">처음 한 번만 입력하면 이 휴대폰에 기억됩니다</p>
     <div class="box">
       <h3>매장 비밀번호</h3>
-      <p class="meta" style="margin:0 0 10px">본사에서 받은 우리 매장 비밀번호를 넣으면 매장이 정해지고 모든 탭이 열립니다. 대소문자·하이픈(-)은 상관없습니다. 이 기기에 기억됩니다.</p>
+      <p class="meta" style="margin:0 0 10px">본사에서 받은 매장 비밀번호 입력(대소문자·하이픈 구분 없음)</p>
       <div class="row"><label>비밀번호<input id="pw" type="password" autocomplete="off" autocapitalize="characters" placeholder="예: ABCD-2345" style="width:200px"></label><button class="btn pri" id="pwGo">열기</button><button class="btn" id="pwOut">이 기기에서 잠그기</button></div>
       <p class="meta" id="pwMsg"></p>
     </div>
@@ -475,7 +475,7 @@ td.c,th.c{text-align:center}
     <p class="sub" id="oSub"></p>
     <div class="osticky"><div class="ochips" id="oV" role="tablist" aria-label="거래처"></div><div class="obar" id="oBar"></div><div class="ochips ot" id="oT" aria-label="상품 분류로 이동"></div><div class="ocap" id="oCap" hidden><span>품목</span><span>단위</span><span>LT</span><span>1일<br>사용량</span><span>현재고</span><span>발주</span></div></div>
     <div id="oOut"></div>
-    <p class="note">1일 사용량 = 이 매장 하루 평균 사용량(26년 8~11월 판매 × 레시피 이론수율, 발주 단위, 12월 신메뉴 산미탕면·닭고기비빔면은 출시일 12/10~22 판매). 요일·명절에 따라 달라지니 매출 예보 탭을 같이 보세요. * 표시는 레시피에 없는 품목으로 기존 발주시트 PAR 기준. LT = 리드타임(일, 통합식재표 기준). 위 날짜 버튼: 왼쪽 회색 = 지난 발주(발주완료한 날, 보기 전용), 오른쪽 = 오늘·내일·모레(입력·수정). 날짜를 골라 현재고·발주를 넣고 [발주완료]를 누르면 저장되어 다른 휴대폰에서도 보입니다. "전체 복사"는 그 날짜에 발주 넣은 품목을 거래처별로 한 번에 복사합니다.</p>
+    <p class="note">1일 사용량 = 8~11월 평균(*는 PAR) · LT = 리드타임<br>회색 날짜 = 지난 발주 · 오늘~모레 입력</p>
   </section>
   <section class="view" id="v-stock">
     <h2 id="sTitle">재고조사</h2>
@@ -486,7 +486,7 @@ td.c,th.c{text-align:center}
     <div id="sStk"><div class="stats" id="sStats"></div>
     <div class="osticky"><div class="ochips" id="sV" role="tablist" aria-label="상품 유형"></div><div class="obar" id="sBar"></div><div class="ochips ot" id="sT" aria-label="상품 분류로 이동"></div><div class="scap" id="sCap" hidden><span>품목</span><span>단위</span><span>재고 수량</span><span>반제품</span><span>총 수량</span></div></div>
     <div id="sOut"></div>
-    <p class="note">품목은 발주표와 같은 목록을 상품 유형별(보관 장소 순)로 나눴고, 품목 아래 작은 글씨가 발주 거래처입니다. 공산품은 간장·식초 → 소스·장 → 기름 → 조미료 → 향신료 → 가루·전분 → 통조림·절임 → 유제품·음료 순으로 비슷한 것끼리 붙여 놓았습니다. 수량은 발주 단위로 세고, 남은 것이 없으면 0을 넣습니다. 0.5처럼 소수도 됩니다. 입력하면 로그인한 내 기록에 매장·월별로 바로 저장되어 같은 계정으로 다른 기기에서 열어도 그대로 나옵니다(미리보기에서는 이 기기에만). 센 재고는 아래 "오늘 마감 완료" 버튼을 누를 때 함께 본사로 보내져, 품질관리에서 매장별로 볼 수 있습니다(하루 한 번 누르면 됩니다). 입력 칸에서 Enter를 누르면 다음 품목으로 넘어갑니다. "원물 계산" 탭에 반제품 무게를 넣으면 들어간 원물이 발주 단위로 바뀌어 "반제품" 칸에 들어가고, 총 수량 = 재고 수량 + 반제품입니다. "복사"는 센 품목을 거래처별 목록으로, "엑셀"은 전체 품목을 파일로 내려받습니다.</p></div>
+    <p class="note">발주 단위로 입력, 없으면 0 · 마감 때 본사로 전송<br>반제품은 [원물 계산]에 무게 입력 → 자동 합산</p></div>
     <div id="rOut" hidden></div>
   </section>
 </main>
@@ -586,7 +586,7 @@ function today(){
   if(!U.s){$('tTitle').textContent='매장 비밀번호를 먼저 넣어 주세요';$('tSub').textContent='';$('tStats').innerHTML='';$('tList').innerHTML='';$('tCat').innerHTML='';$('tRaw').innerHTML='';return}
   const ck=CK(U.s),k=ck!=null?ck:KD()[S.day],isT=S.day===TODOW,done=isT?(ls(dkey())||{}):{},it=items();
   $('tTitle').textContent=ck!=null?`${SN[U.s]} · 매출 ${won(CALC.a)} 기준 예상 작업`:`${SN[U.s]} · ${dLab(S.day)} 예상 작업`;
-  const own=!!P.dowS[U.s],ln=P.lunch[U.s];$('tSub').innerHTML=`${ck!=null?`매출 입력에 넣은 ${won(CALC.a)} 기준입니다(${lvOf(k).t}, 요일·월·공휴일 계수 대신 사용). <button class="go" id="tCalcOff">매출 예보 기준으로 되돌리기</button>`:esc(kTxt(S.day,k,own))}${ln?` 점심 매출 비중 ${Math.round(ln*100)}% → 점심 전까지 약 ${Math.round(ln*100)}%는 준비해 두세요.`:''} ${isT?'끝낸 작업을 눌러 체크하세요.':'다른 요일은 계획 확인용입니다.'}`;
+  const own=!!P.dowS[U.s],ln=P.lunch[U.s];$('tSub').innerHTML=`${ck!=null?`매출 입력 ${won(CALC.a)} 기준 <button class="go" id="tCalcOff">되돌리기</button><br>`:isClosed(S.day)?'작년 휴점일 · 작업량 0으로 표시<br>':''}${ln?`점심 전 ${Math.round(ln*100)}% 준비 · `:''}${isT?'끝낸 작업은 눌러 체크':'다른 요일은 계획 확인용'}`;  /* 12/23 23:12 대표님: 문구 1~2줄 */
   const nd=it.filter(i=>done[i.c]).length;
   $('tStats').innerHTML=`<div><b>${it.length}</b><span>반제품 작업</span></div><div><b>${nd}</b><span>완료</span></div><div><b>${f1(it.reduce((a,i)=>a+i.kg,0))}kg</b><span>반제품 합계</span></div>`;
   const card=i=>{const full=Math.floor(i.rec),part=i.rec-full,pans=[...Array(full)].map(()=>'<span class="pan" style="--f:100%"></span>').join('')+(part?`<span class="pan" style="--f:${part*100}%"></span>`:'');
@@ -662,8 +662,8 @@ const YR_RAW=()=>P.items;
 const YR_CAN=()=>!!U.s&&WHO!=='*';
 const YR_LOCK=()=>WHO==='*'?'본사는 품질관리 앱 [기록] 탭(매장 마감 보고)에서 수율 기록을 봅니다.':'매장 비밀번호를 먼저 넣어 주세요.';
 function YR_ADD(r){const L=ylogs(),t=new Date(),hm=`${pad(t.getHours())}:${pad(t.getMinutes())}`;L.unshift({id:Date.now().toString(36),t:`${pad(t.getMonth()+1)}/${pad(t.getDate())} ${hm}`,hm,d:TODAY,s:U.s,n:r.n,g:r.g||'',p:r.b?(r.a/r.b*100).toFixed(1):null,b:r.b,a:r.a,th:r.th!=null?Math.round(r.th*100):null,m:r.m||''});lss('hs.ylog',L.slice(0,300));report()}
-const YR_SAVED=()=>'저장했습니다. [오늘 마감 완료]를 누르면 본사로 함께 보내집니다.';
-function YR_LIST(){const sent=ls(rkey())||'';$('yrNote').textContent='저장한 기록은 [오늘 마감 완료]를 누를 때 본사(구글 시트 · 품질관리 앱 기록 탭)로 함께 보내집니다. 오늘 기록은 지울 수 있고, 마감 후 지웠다면 [재완료]를 눌러 주세요. 목록은 이 휴대폰에 최근 300건까지 남습니다.';
+const YR_SAVED=()=>'저장 완료 · 마감 때 본사로 전송';
+function YR_LIST(){const sent=ls(rkey())||'';$('yrNote').textContent='[오늘 마감 완료] 때 본사로 전송 · 오늘 기록은 지우기 가능';
   return ylogs().filter(l=>l.s===U.s).map(l=>({id:l.id,n:l.n,g:l.g,b:+l.b||0,a:+l.a||0,th:l.th!=null?l.th/100:null,m:l.m,when:l.t,st:l.d===TODAY?(sent&&l.hm&&l.hm<=String(sent)?'오늘 · 마감 보고로 보냄':'오늘 · 마감 때 보냄'):'',del:l.d===TODAY&&!!l.id}))}
 function YR_DEL(id){lss('hs.ylog',ylogs().filter(l=>l.id!==id));report()}
 
@@ -888,8 +888,8 @@ function calc(){
   if(!F){$('cOut').innerHTML='<p class="meta">이 매장의 기준 데이터가 없습니다.</p>';return}
   if(!$('cStats'))$('cOut').innerHTML=`<div class="stats" id="cStats"></div><p class="meta" id="cLink" style="margin:-6px 0 14px"></p>
 <div class="grid">
-  <div class="box"><h3>예상 메뉴 판매량</h3><p class="meta" style="margin:0 0 8px">세트 구성품 포함, 1인분 환산</p><div class="scroll"><table id="cMenu"></table></div></div>
-  <div class="box"><h3>필요 작업량</h3><p class="meta" style="margin:0 0 8px">위 판매량을 만들기 위한 반제품</p><div class="scroll"><table id="cPrep"></table></div></div>
+  <div class="box"><h3>예상 메뉴 판매량</h3><p class="meta" style="margin:0 0 8px">세트 포함, 1인분 기준</p><div class="scroll"><table id="cMenu"></table></div></div>
+  <div class="box"><h3>필요 작업량</h3><p class="meta" style="margin:0 0 8px">위 판매량에 필요한 반제품</p><div class="scroll"><table id="cPrep"></table></div></div>
 </div>`;
   if(!amt){$('cLink').textContent='';$('cStats').innerHTML=`<div><b>—</b><span>매출액을 넣으면 계산됩니다</span></div>`;$('cMenu').innerHTML='';$('cPrep').innerHTML='';return}
   const r=amt/F.amt;
@@ -938,7 +938,7 @@ function renderOrder(){
   $('oOut').innerHTML=''+
   (a.length?tys.map((ty,k)=>`<div class="oty" id="oty${k}">${esc(ty)}</div>`+a.filter(x=>x.ty===ty).map(x=>{const [n,sp]=oSp(x.nm);return `<div class="orow${oHas(x.q)?' on':''}" data-i="${x.i}"><div><div class="nm">${esc(n)}</div>${sp||x.mu?`<small>${x.mu?`${x.mu}${esc(x.un)} 단위${sp?' · ':''}`:''}${esc(sp)}</small>`:''}</div><div class="c">${esc(x.un)}</div><div class="c">${x.lt}</div><div class="n">${oFmt(x.day)}${x.man?'*':''}</div><input type="text" inputmode="decimal" autocomplete="off" data-f="s" aria-label="${esc(n)} 현재고" value="${x.s==null?'':esc(x.s)}"><input type="text" inputmode="decimal" autocomplete="off" data-f="q" class="oqi" aria-label="${esc(n)} 발주" value="${x.q==null?'':esc(x.q)}"></div>`}).join('')).join(''):'<p class="meta" style="padding:16px 0">발주를 넣은 품목이 없습니다.</p>')+
   `<div class="row" style="margin-top:14px"><button class="btn" id="oClr">이 분류 입력 지우기</button></div>`;
-  ohRender();if(!OS.h){const dn=ohDoneT();$('oSub').textContent=`${O_NAME()} · ${ohLab(OS.d||TODAY)}${(OS.d||TODAY)===TODAY?'(오늘)':''} 발주 — `+(dn?`${dn}에 발주완료함. 고친 뒤 [발주완료]를 다시 누르면 저장됩니다.`:'현재고와 발주 수량을 넣고 [발주완료]를 누르세요.')}if(OS.h){$('oSub').textContent=`${O_NAME()} · ${ohLab(OS.h)} 발주 내역 (보기 전용)`;$('oOut').querySelectorAll('input').forEach(x=>{x.disabled=true});const c=$('oClr');if(c)c.parentNode.remove();const t=$('oOnly');if(t)t.closest('label').hidden=true;if(!$('oOut').querySelector('.orow'))$('oOut').insertAdjacentHTML('afterbegin','<p class="meta">이 거래처는 그날 발주가 없습니다.</p>')}if(ohView())ohSync();
+  ohRender();const oL=d=>ohLab(d).replace(' ','(')+')';if(!OS.h){const dn=ohDoneT();$('oSub').textContent=`${oL(OS.d||TODAY)} 발주 · `+(dn?`${dn} 완료 · 수정 후 다시 [발주완료]`:'수량 입력 후 [발주완료]')}if(OS.h){$('oSub').textContent=`${oL(OS.h)} 발주 내역 · 보기 전용`;$('oOut').querySelectorAll('input').forEach(x=>{x.disabled=true});const c=$('oClr');if(c)c.parentNode.remove();const t=$('oOnly');if(t)t.closest('label').hidden=true;if(!$('oOut').querySelector('.orow'))$('oOut').insertAdjacentHTML('afterbegin','<p class="meta">이 거래처는 그날 발주가 없습니다.</p>')}if(ohView())ohSync();
 }
 $('oV').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;OS.v=+b.dataset.i;renderOrder();window.scrollTo({top:$('oSub').getBoundingClientRect().bottom+scrollY})});
 $('oT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=$('oty'+b.dataset.k);if(!h)return;window.scrollTo({top:h.getBoundingClientRect().top+scrollY-$('oT').closest('.osticky').offsetHeight-8,behavior:'smooth'})});
@@ -1067,7 +1067,7 @@ function rwRender(){const box=$('rOut');if(!rwOK()){box.innerHTML=`<p class="met
   if(!ro){const cats=[DS_CAT,...ORD].filter(c=>L.some(([k])=>(rwCat(k)||'기타')===c));if(!RW.c||!H[RW.c]||!L.some(([k])=>k===RW.c))RW.c=(L.find(([k])=>(rwCat(k)||'기타')===cats[0])||L[0]||[null])[0];const cc=RW.c?(rwCat(RW.c)||'기타'):cats[0];
     html+=`<div class="rwadd"><label>대분류<select id="rwCat">${cats.map(c=>`<option value="${esc(c)}"${c===cc?' selected':''}>${esc(c)} (${L.filter(([k])=>(rwCat(k)||'기타')===c).length})</option>`).join('')}</select></label><label>반제품<select id="rwSel">${L.filter(([k])=>(rwCat(k)||'기타')===cc).map(([k,x])=>`<option value="${esc(k)}"${k===RW.c?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label><label><span id="rwKgL">${H[RW.c]&&H[RW.c].u?`수량(${H[RW.c].u})`:"무게(kg)"}</span><input id="rwKg" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(RW.kg)}"></label><button class="btn pri" id="rwAdd" type="button">재고에 넣기</button></div><div id="rwPrev"></div>`}
   html+=`<h3 class="rwh">${ro?esc(rwRO())+'에서 보낸 ':''}${esc(sMonLab(SS.m))} 반제품 재고</h3>`+(h.length?`<div class="rwl">${h.map((x,k)=>{const n=H[x.c]?H[x.c].n:x.c;return `<div class="rwr" data-k="${k}"><span class="nm">${esc(n)}</span>${ro?`<b>${rf(x.kg)} ${dsU(H[x.c])}${H[x.c]&&H[x.c].u?` (${rf(dsKg(H[x.c],x.kg))}kg)`:""}</b>`:`<input class="rwq" type="text" inputmode="decimal" autocomplete="off" value="${esc(String(x.kg))}" aria-label="${esc(n)} ${H[x.c]&&H[x.c].u?`수량(${H[x.c].u})`:"무게(kg)"}"><span class="c">${dsU(H[x.c])}</span>${H[x.c]&&H[x.c].u?`<span class="c">= ${rf(dsKg(H[x.c],x.kg))}kg</span>`:""}<button class="btn rwdel" type="button">빼기</button>`}</div>`}).join('')}</div>`:'<p class="meta">아직 넣은 반제품이 없습니다.</p>');
-  html+=`<h3 class="rwh">원물로 바꾼 수량 (재고조사 단위)</h3><div id="rwSum"></div><p class="note">반제품 무게를 넣으면 작업수율 화면과 같은 계산(손질 전 필요량 = 레시피량 ÷ 작업수율, 작업수율 기록이 없으면 이론수율)으로 들어간 원물을 구해, 발주표 품목의 재고조사 단위(KG·EA·PK 등)로 바꿉니다. 바꾼 수량은 재고조사 탭의 "반제품" 칸과 "총 수량"에 자동으로 들어갑니다. 물(조리수)은 빼고 계산하며, 반제품 안의 반제품은 그 재료까지 나눠 계산합니다. 같은 반제품을 다시 넣으면 무게가 더해집니다. <b>만든 딤섬</b>(호우섬: 소롱포·하가우·쇼마이·크런치 쉬림프·치즈 춘권, 살롱드: 소롱포·하가우·쇼마이·구채교·지짐딤섬)은 개수로 넣으면 kg으로 바뀌고, 찍어 먹는 간장·소스는 빼고 피·소 원물로 나눠 계산합니다. <b>스지육수</b>는 무게(kg)로 넣으며, 스지 1 : 육수 1 비율·1배치 완성량 32kg 기준으로 계산합니다. <b>우육탕 씨앗육수</b>의 차돌양지는 건져서 고명으로 따로 쓰므로 원물 계산에서 뺍니다.</p>`;
+  html+=`<h3 class="rwh">원물로 바꾼 수량 (재고조사 단위)</h3><div id="rwSum"></div><p class="note">반제품 무게 → 원물로 환산해 재고조사에 반영<br>딤섬은 개수, 스지육수는 kg으로 입력</p>`;
   box.innerHTML=html;rwSum();if(!ro)rwPrev()}
 $('sTab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;RW.t=b.dataset.t;renderStock()});
 $('rOut').addEventListener('input',e=>{const t=e.target;if(t.id==='rwKg'){const v=t.value.replace(/[^0-9.]/g,'');if(v!==t.value)t.value=v;RW.kg=v;rwPrev();return}
@@ -1099,7 +1099,7 @@ function sStock0(){
   if(!sSt()){$('sTitle').textContent='재고조사';$('sSub').textContent='매장 비밀번호를 먼저 넣어 주세요.';$('sStats').innerHTML='';$('sV').innerHTML='';$('sT').innerHTML='';$('sBar').innerHTML='';$('sOut').innerHTML='';$('sCap').hidden=true;return}
   sWatch();$('sCap').hidden=false;
   $('sTitle').textContent='재고조사';   /* 12/23 대표님: 지점 이름 빼고(휴대폰에서 두 줄 됨) */
-  $('sSub').textContent=`상품 유형별로 세어 넣으세요.${sDB()?'':' (이 기기에만 저장)'}`;
+  $('sSub').textContent=`상품 유형별로 세어 입력${sDB()?'':' (이 기기에만 저장)'}`;
   $('sBar').innerHTML=`<span class="meta"></span><label class="otg"><input type="checkbox" id="sLeft"${SS.left?' checked':''}>안 센 것만</label><button class="btn" id="sCopy" type="button">복사</button><button class="btn" id="sXls" type="button">엑셀</button>`;
   const [,vis,tys]=sMeta();
   $('sOut').innerHTML=(vis.length?tys.map((ty,k)=>``+vis.filter(x=>x.ty===ty).map(x=>{const [n,sp]=oSp(x.nm);return `<div class="srow${sHas(x.v)?' on':''}" data-i="${x.i}" data-h="${x.hx||0}"><div><div class="nm">${esc(n)}</div><small>${OSTOP(x.i)}${sp?esc(sp)+' · ':''}${esc(OD.v[x.vi][0])}</small></div><div class="c">${esc(x.un)}</div><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" class="sqi" aria-label="${esc(n)} 재고 수량(${esc(x.un)})" value="${sHas(x.v)?esc(x.v):''}"><div class="sx">${x.hx?rsf(x.hx):'–'}</div><div class="st">${sTot(x.v,x.hx)||'–'}</div></div>`}).join('')).join(''):'<p class="meta" style="padding:16px 0">이 분류 품목을 모두 셌습니다.</p>')+
@@ -1197,11 +1197,11 @@ function renderRep(load){const sub=$('rSub'),out=$('rBody');if(!out)return;
   const keep=out.querySelector('[data-rmsg]:not(:empty)');
   out.innerHTML=(RP.err?`<p class="meta" style="color:var(--org)">${esc(RP.err)}</p>`:'')+rTypes().map(t=>{const m=rM(t),d=rD(t),n=t.items.filter(it=>rPhoto(t,it)).length;
     const st=m?(m.items.length>=t.items.length?`<span class="rst ok" style="margin:0 6px 0 0">제출 완료</span>${hhmm(m.at)}`:`<span class="rst part" style="margin:0 6px 0 0">${m.items.length}/${t.items.length} 제출</span>${hhmm(m.at)}`):`<span class="rst" style="margin:0 6px 0 0">미제출</span>${t.freq==='day'?'매일':'주 1회'} · ${t.items.length}장`;
-    return `<div data-rt="${esc(t.id)}">`+rCard('s:'+t.id,t.title,st,`<p class="meta" style="margin:0 0 10px">칸을 누르면 사진을 찍거나 고를 수 있습니다.</p>
+    return `<div data-rt="${esc(t.id)}">`+rCard('s:'+t.id,t.title,st,`<p class="meta" style="margin:0 0 10px">칸을 눌러 사진 촬영·선택</p>
       <div class="rgrid">${t.items.map((it,i)=>{const p=rPhoto(t,it);return `<div class="rslot${p?' has':''}"><b>${esc(it)}</b><label class="rph">${p?`<img src="${esc(p)}" alt="${esc(it)} 사진">`:'+ 사진'}<input type="file" accept="image/*" data-rf="${i}" aria-label="${esc(it)} 사진"${RP.sending[t.id]?' disabled':''}></label>${d.p[it]&&!RP.sending[t.id]?`<button type="button" class="btn rx" data-rx="${i}">취소</button>`:''}</div>`}).join('')}</div>
       <label class="meta" style="display:block">메모 (선택)<textarea class="rmemo" data-rm maxlength="500" placeholder="본사에 전할 말">${esc(rMemo(t))}</textarea></label>
       <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" data-rs${rCan(t)?'':' disabled'}>${m?'다시 보내기':'본사로 보내기'}</button><span class="meta">${n}/${t.items.length}장</span></div>
-      <p class="meta" data-rmsg></p>`)+'</div>'}).join('')+'<p class="note">사진은 본사 보고 저장소에 올라가고, 본사 비밀번호로만 모아 볼 수 있습니다.</p>';
+      <p class="meta" data-rmsg></p>`)+'</div>'}).join('')+'<p class="note">사진은 본사만 볼 수 있습니다</p>';
   if(keep){const b=out.querySelector(`[data-rt="${keep.closest('[data-rt]').dataset.rt}"] [data-rmsg]`);if(b)b.textContent=keep.textContent}
 }
 function renderRepAdm(){const sub=$('rSub'),out=$('rBody'),A=RP.adm;
@@ -1219,7 +1219,7 @@ function renderRepAdm(){const sub=$('rSub'),out=$('rBody'),A=RP.adm;
       return `<tr class="${r?'go':''}" ${r?`data-ro="${esc(k)}"`:''}><td>${esc(SN[s])}</td><td class="c">${st}</td><td class="n meta">${r?esc(hhmm(r.at))+(r.n?' · '+esc(r.n):''):''}</td></tr>`+
         (op&&r?`<tr><td colspan="3"><div class="rthumbs">${r.items.map(x=>`<a href="${esc(x.p)}" target="_blank" rel="noopener"><img src="${esc(x.p)}" alt="${esc(x.t)}" loading="lazy"><span>${esc(x.t)}</span></a>`).join('')}</div>${r.memo?`<p class="meta" style="margin:0 0 8px;white-space:pre-wrap">메모: ${esc(r.memo)}</p>`:''}<button type="button" class="btn rx" data-rdel="${esc(t.id)}" data-s="${esc(s)}">이 보고 지우기</button></td></tr>`:'')}).join('')}</tbody></table>`)}).join('');
   const all=(A.cfg.types||[]);
-  h=rCard('cfg','보고 항목 설정',`보고 ${all.length}종 · 매장 화면에 나오는 항목`,`<div class="rcfg"><p class="meta" style="margin-top:0">항목은 한 줄에 하나씩 씁니다. 바꾸면 매장 화면에 바로 반영됩니다(이미 올린 보고는 그대로).</p>
+  h=rCard('cfg','보고 항목 설정',`보고 ${all.length}종 · 매장 화면에 나오는 항목`,`<div class="rcfg"><p class="meta" style="margin-top:0">항목은 한 줄에 하나씩 · 바꾸면 매장에 바로 반영</p>
     ${all.map((t,i)=>`<div data-ci="${i}" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="row"><label style="flex:1;min-width:180px">보고 이름<input type="text" data-cf="title" value="${esc(t.title)}" maxlength="40"></label><label>주기<select data-cf="freq"><option value="week"${t.freq!=='day'?' selected':''}>주 1회</option><option value="day"${t.freq==='day'?' selected':''}>매일</option></select></label><label><input type="checkbox" data-cf="off"${t.off?' checked':''}> 잠시 끄기</label></div>
       <label class="meta" style="display:block">항목<textarea data-cf="items">${esc((t.items||[]).join('\n'))}</textarea></label></div>`).join('')}
     <div class="row" style="margin-top:12px"><button type="button" class="btn" id="rAdd">보고 종류 추가</button><button type="button" class="btn pri" id="rCfgSave">설정 저장</button><span class="meta" id="rCfgMsg"></span></div></div>`)+h;/* 보고 항목 설정 카드를 맨 윗줄에 */
