@@ -862,7 +862,7 @@ function fc(){
   $('fTitle').textContent=`${SN[U.s]} · ${dLab(S.day)} 매출 예보`;
   const menus=F.menu.map(([n,q,c])=>[n,q*k,c]),tot=menus.reduce((a,m)=>a+m[1],0);
   const L=lvOf(k);
-  $('fStats').className='stats fs2';$('fStats').innerHTML=`<div class="fs-a lv${L.i}">${L.t}</div><div class="fs-b">${f0(tot)}인분<i>·</i>${it.length}개<i>·</i>${f1(it.reduce((a,i)=>a+i.kg,0))}kg</div>`;
+  $('fStats').className='stats fs2';$('fStats').innerHTML=`<div class="fs-a lv${L.i}">${L.t}</div><div class="fs-b">${f0(tot)}인분<i>·</i>${it.length}작업<i>·</i>${f0(it.reduce((a,i)=>a+i.kg,0))}kg</div>`;
     $('fWeek').className='wkrow';$('fWeek').innerHTML=WK.map(d=>{const L=lvOf(K[d]),h=hOf(d);return `<div class="wk ${d===S.day?'on':''}" data-d="${d}"><b>${d}</b><small>${d===TODOW?'오늘':`${dOf(d).getMonth()+1}/${dOf(d).getDate()}`}</small><span class="lv lv${L.i}">${L.t}</span><em>${f1(L.r)}배</em></div>`}).join('');
   $('fMenu').innerHTML='<tr><th>메뉴</th><th class="n">예상(인분)</th></tr>'+GRP(menus.filter(m=>m[1]>=0.5),m=>m[2]).map(([c,a])=>TH(c,f0(a.reduce((s,m)=>s+m[1],0)),2)+a.map(([n,q])=>`<tr><td>${MN(n)}</td><td class="n">${f0(q)}</td></tr>`).join('')).join('');
   $('fPrep').innerHTML='<tr><th>반제품</th><th class="n">배치</th><th class="n">kg</th></tr>'+GRP(it,x=>P.hcCat[x.c]).map(([c,a])=>`<tr class="gr"><td colspan="2">${c}</td><td class="n">${f1(a.reduce((s,i)=>s+i.kg,0))}</td></tr>`+a.map(i=>`<tr><td>${esc(i.n)}</td><td class="n"><b>${i.rec}</b></td><td class="n">${f1(i.kg)}</td></tr>`).join('')).join('');
