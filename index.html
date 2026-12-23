@@ -844,7 +844,7 @@ function renderOrder(){
   $('oCap').hidden=false;
   $('oSub').textContent=`${O_NAME()} · ${NOW.getMonth()+1}/${NOW.getDate()} 발주. 현재고와 발주 수량을 직접 넣으세요.`;
   oChips(L);const [a,tys]=oTypes(L),v=OD.v[OS.v];
-  $('oBar').innerHTML=`<span class="meta">납품 ${esc(v[1])}</span><label class="otg"><input type="checkbox" id="oOnly"${OS.only?' checked':''}>발주 넣은 것만</label><button class="btn" id="oCopy" type="button">복사</button>`;
+  $('oBar').innerHTML=`<span class="meta">납품 ${esc(v[1])}</span><label class="otg"><input type="checkbox" id="oOnly"${OS.only?' checked':''}>발주 넣은 것만</label><button class="btn" id="oCopy" type="button">전체 복사</button>`;
   $('oOut').innerHTML=''+
   (a.length?tys.map((ty,k)=>`<div class="oty" id="oty${k}">${esc(ty)}</div>`+a.filter(x=>x.ty===ty).map(x=>{const [n,sp]=oSp(x.nm);return `<div class="orow${oHas(x.q)?' on':''}" data-i="${x.i}"><div><div class="nm">${esc(n)}</div>${sp||x.mu?`<small>${x.mu?`${x.mu}${esc(x.un)} 단위${sp?' · ':''}`:''}${esc(sp)}</small>`:''}</div><div class="c">${esc(x.un)}</div><div class="c">${x.lt}</div><div class="n">${oFmt(x.day)}${x.man?'*':''}</div><input type="text" inputmode="decimal" autocomplete="off" data-f="s" aria-label="${esc(n)} 현재고" value="${x.s==null?'':esc(x.s)}"><input type="text" inputmode="decimal" autocomplete="off" data-f="q" class="oqi" aria-label="${esc(n)} 발주" value="${x.q==null?'':esc(x.q)}"></div>`}).join('')).join(''):'<p class="meta" style="padding:16px 0">발주를 넣은 품목이 없습니다.</p>')+
   `<div class="row" style="margin-top:14px"><button class="btn" id="oClr">이 분류 입력 지우기</button></div>`;
@@ -857,8 +857,8 @@ $('oOut').addEventListener('input',e=>{const r=e.target.closest('.orow'),f=e.tar
   if(f==='q'){r.classList.toggle('on',oHas(val));const L=oList();oChips(L);oTypes(L)}});
 $('v-order').addEventListener('click',e=>{
   if(e.target.id==='oClr'){const o=oGet();OD.it.forEach((r,i)=>{if(r[0]===OS.v){delete o.s[i];delete o.q[i]}});lss(oKey(),o);renderOrder()}
-  if(e.target.id==='oCopy'){const L=oList().filter(x=>x.vi===OS.v&&oHas(x.q));const txt=`[${O_NAME()}] ${OS.h?ohLab(OS.h).split(' ')[0]:`${NOW.getMonth()+1}/${NOW.getDate()}`} ${OD.v[OS.v][0]} 발주\n`+(L.length?L.map(x=>`- ${x.nm} : ${x.q} ${x.un}`).join('\n'):'- 발주 없음');
-    if(!OS.h)ohSave(true);const ok=()=>{e.target.textContent='복사됨';setTimeout(()=>e.target.textContent='복사',1800)};
+  if(e.target.id==='oCopy'){/* 12/23 대표님: 복사 = 발주 넣은 거래처 전부 한 번에 */const A=oList().filter(x=>oHas(x.q)),day=OS.h?ohLab(OS.h).split(' ')[0]:`${NOW.getMonth()+1}/${NOW.getDate()}`;const txt=`[${O_NAME()}] ${day} 발주\n`+(A.length?OD.v.map((v,vi)=>{const L=A.filter(x=>x.vi===vi);return L.length?`\n■ ${v[0]}\n`+L.map(x=>`- ${x.nm} : ${x.q} ${x.un}`).join('\n'):''}).filter(Boolean).join('\n'):'- 발주 없음');
+    if(!OS.h)ohSave(true);const ok=()=>{e.target.textContent='복사됨';setTimeout(()=>e.target.textContent='전체 복사',1800)};
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(ok,()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(_){}ta.remove()})}
 });
 
