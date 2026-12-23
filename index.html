@@ -494,7 +494,7 @@ function formUrl(f,vals){
 /* 누르는 즉시 제출되는 설문 주소 (설문 화면에서 [제출]을 다시 누를 필요 없음) */
 function formSend(f,vals){if(!f||!f.url)return null;const q=Object.entries(vals).filter(([k])=>f.f[k]).map(([k,v])=>'entry.'+f.f[k]+'='+encodeURIComponent(v)).join('&');return f.url.replace(/\/viewform.*$/,'/formResponse')+'?'+q+'&submit=Submit'}
 const rkey=()=>'hs.rep.'+U.s+'.'+TODAY;
-function who(){$('who').innerHTML=U.s?`<b></b> · ${esc(SN[U.s])}`:'매장 비밀번호를 넣어 주세요';if(U.s)$('who').querySelector('b').textContent=U.n||'이름 미입력'}
+function who(){if(WHO==='*'){$('who').innerHTML='<b>본사</b>'+(U.s?` · ${esc(SN[U.s])} 보는 중`:'');return}$('who').innerHTML=U.s?`<b></b> · ${esc(SN[U.s])}`:'매장 비밀번호를 넣어 주세요';if(U.s)$('who').querySelector('b').textContent=U.n||'이름 미입력'}
 const SEC={sales:[['fc','예상 매출'],['calc','매출 계산']],work:[['today','예상 작업'],['batch','작업 수율'],['portion','제공량']]};
 const GOF=v=>({fc:'sales',calc:'sales',today:'work',batch:'work',portion:'work'})[v]||v;
 let LASTV=null;
@@ -544,7 +544,7 @@ const kTxt=(d,k,own)=>{const h=hOf(d),m=`${dOf(d).getMonth()+1}월 계수 ${MCm(
   return (dOf(d).getDay()%6)?`${h[0]}(평일 공휴일): 주말 평균 계수 ${baseOf(d).toFixed(2)} × ${m} = ${k.toFixed(2)}.`:`${h[0]}(주말과 겹침): ${d}요일 계수 ${KD0()[d].toFixed(2)} × ${m} = ${k.toFixed(2)}.`};
 function items(){const ck=CK(U.s),k=ck!=null?ck:KD()[S.day];return (k?P.prep[U.s]||[]:[]).map(([c,kg])=>{const [n,spec]=P.hc[c];const kgd=kg*k,b=kgd*1000/spec;return{c,n,kg:kgd,kg0:kg,b,rec:Math.max(.5,Math.ceil(b*2)/2)}}).sort((a,b)=>b.kg-a.kg)}
 function today(){
-  if(!U.s){$('tTitle').textContent='매장 비밀번호를 먼저 넣어 주세요';$('tSub').textContent='';$('tStats').innerHTML='';$('tList').innerHTML='';$('tCat').innerHTML='';$('tRaw').innerHTML='';return}
+  if(!U.s){$('tTitle').textContent=WHO==='*'?'볼 매장을 고르면 작업이 보입니다(설정 → 근무 매장)':'매장 비밀번호를 먼저 넣어 주세요';$('tSub').textContent='';$('tStats').innerHTML='';$('tList').innerHTML='';$('tCat').innerHTML='';$('tRaw').innerHTML='';return}
   const ck=CK(U.s),k=ck!=null?ck:KD()[S.day],isT=S.day===TODOW,done=isT?(ls(dkey())||{}):{},it=items();
   $('tTitle').textContent=ck!=null?`${SN[U.s]} · 매출 ${won(CALC.a)} 기준 예상 작업`:`${SN[U.s]} · ${dLab(S.day)} 예상 작업`;
   const own=!!P.dowS[U.s],ln=P.lunch[U.s];$('tSub').innerHTML=`${ck!=null?`매출 계산에 넣은 ${won(CALC.a)} 기준입니다(기준 일평균의 ${f1(k)}배, 요일·월·공휴일 계수 대신 사용). <button class="go" id="tCalcOff">예상 매출 기준으로 되돌리기</button>`:esc(kTxt(S.day,k,own))}${ln?` 점심 매출 비중 ${Math.round(ln*100)}% → 점심 전까지 약 ${Math.round(ln*100)}%는 준비해 두세요.`:''} ${isT?'끝낸 작업을 눌러 체크하세요.':'다른 요일은 계획 확인용입니다.'}`;
@@ -571,7 +571,7 @@ function yld(){
   $('yTheory').textContent=`주황 선 = 레시피 이론수율 ${Math.round(th*100)}%`;
   const m=$('yMsg');
   if(ok){const d=(p-th)*100;m.hidden=false;m.className='msg'+(Math.abs(d)<3?' ok':'');m.textContent=Math.abs(d)<3?`이론수율과 거의 같습니다 (${d>0?'+':''}${d.toFixed(1)}%p).`:d>0?`이론보다 ${d.toFixed(1)}%p 높습니다.`:`이론보다 ${(-d).toFixed(1)}%p 낮습니다. 손질 로스나 원물 상태를 확인해 보세요.`}else m.hidden=true;
-  const s=$('ySend');s.disabled=!(ok&&U.s);s.textContent=!U.s?'매장 비밀번호 필요':ok?'기록 저장':'무게를 입력하세요';
+  const s=$('ySend');s.disabled=!(ok&&U.s);s.textContent=!U.s?(WHO==='*'?'볼 매장을 먼저 고르세요':'매장 비밀번호 필요'):ok?'기록 저장':'무게를 입력하세요';
 }
 function ylog(){const L=ylogs();$('yLog').innerHTML=L.length?'<tr><th>일시</th><th>품목</th><th class="n">수율</th><th>마감</th></tr>'+L.slice(0,30).map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.n)}</td><td class="n">${esc(l.p)}%</td><td>${l.d===TODAY?'오늘 마감 때':'지난 기록'}</td></tr>`).join(''):'<tr><td class="meta">아직 저장한 기록이 없습니다.</td></tr>'}
 ['ySel','yB','yA'].forEach(i=>$(i).addEventListener('input',yld));
@@ -593,7 +593,7 @@ async function unlock(pw){
     for(const [s,k] of Object.entries(w.ks)){const d=await aesOpen(b64(k),ENC.st[s]);r.fc[s]=d.fc;P.prep[s]=d.prep||[];P.raw[s]=d.raw||[];if(d.lunch!=null)P.lunch[s]=d.lunch;if(d.mc)P.mc[s]=d.mc;if(d.dowS)P.dowS[s]=d.dowS;if(d.ob)OD.b[s]=d.ob}
     R=r;WHO=w.s;
     if(WHO==='*'){U.s=U.s||(SN[US0]?US0:null)}else{U.s=WHO;C.s=WHO}
-    pick=U.s;lss('hs.me',{s:U.s,n:U.n});
+    pick=U.s||(WHO==='*'?'*':null);lss('hs.me',{s:U.s,n:U.n});
     return true}catch(e){return false}
 }
 function lockAll(){R=null;WHO=null;U.s=null;pick=null;for(const k of ['prep','raw','lunch','mc','dowS'])P[k]={};OD.b={};lss('hs.me',{s:null,n:U.n})}
@@ -763,7 +763,7 @@ $('pList').onclick=e=>{const b=e.target.closest('button');if(!b)return;PS.menu=b
 $('pCard').onclick=e=>{if(e.target.id==='pHalf'){PS.half=!PS.half;portion()}};
 $('pwGo').onclick=async()=>{$('pwMsg').textContent='확인 중…';const pw=$('pw').value.trim();if(pw&&await unlock(pw)){lss('hs.pw',pw);$('pw').value='';$('pwMsg').textContent=WHO==='*'?'본사 비밀번호로 열렸습니다. 아래에서 볼 매장을 고르세요.':`${SN[WHO]} 비밀번호로 열렸습니다.`;afterUnlock()}else $('pwMsg').textContent='비밀번호가 맞지 않습니다. 본사에서 받은 매장 비밀번호를 확인해 주세요.'};
 $('pwOut').onclick=()=>{try{localStorage.removeItem('hs.pw')}catch(e){}lockAll();if(typeof repBadge==='function')repBadge();nDec();locks();who();setup();today();yld();renderOrder();$('pwMsg').textContent='이 기기에서 잠갔습니다.'};
-function afterUnlock(){initR();nDec();who();setup();yld();renderOrder();if(typeof repLoad==='function'){RP.mine={};RP.mineFor=null;RP.draft={};RP.adm=null;RP.admWeek=null;repLoad(true)}if(U.s&&U.n&&S.view==='setup'){S.view='home';tabs()}if(REP_GO&&REP_ON)repGo()}
+function afterUnlock(){initR();nDec();who();setup();yld();renderOrder();if(typeof repLoad==='function'){RP.mine={};RP.mineFor=null;RP.draft={};RP.adm=null;RP.admWeek=null;repLoad(true)}if((U.s||WHO==='*')&&U.n&&S.view==='setup'){S.view='home';tabs()}if(REP_GO&&REP_ON)repGo()}
 /* 품질관리 앱 '보고' 아이콘(본사 전용)에서 열면(#rep) 본사 보고 관리자 화면으로. 이 기기가 매장으로 열려 있으면 본사 비밀번호를 받음 */
 let REP_GO=location.hash==='#rep'||/^\/rep\/?$/.test(location.pathname)||/[?&]rep\b/.test(location.search);/* 링크를 거치며 #이 빠질 수 있어 주소 /rep 도 받음 */
 function repGo(){if(WHO==='*'){REP_GO=false;S.view='rep';tabs();return}
@@ -817,10 +817,10 @@ function setup(){
   const g=$('sGrid');
   if(!WHO)g.innerHTML='<p class="meta" style="grid-column:1/-1;margin:0">매장 비밀번호를 먼저 넣어 주세요.</p>';
   else if(WHO!=='*'){g.innerHTML='';const p=document.createElement('p');p.className='meta';p.style.cssText='grid-column:1/-1;margin:0';p.textContent=`근무 매장: ${SN[WHO]} (비밀번호로 정해짐)`;g.appendChild(p)}
-  else g.innerHTML=P.stores.map(([c,n])=>`<button class="${c===pick?'on':''}" data-c="${c}">${esc(n)}</button>`).join('');
+  else g.innerHTML=`<button class="${pick==='*'?'on':''}" data-c="*">본사</button>`+P.stores.map(([c,n])=>`<button class="${c===pick?'on':''}" data-c="${c}">${esc(n)}</button>`).join('');
   $('sName').value=U.n||''}
 $('sGrid').onclick=e=>{const b=e.target.closest('button');if(!b||WHO!=='*')return;pick=b.dataset.c;setup()};
-$('sSave').onclick=()=>{const n=$('sName').value.trim();if(!WHO){$('sMsg').textContent='매장 비밀번호를 먼저 넣어 주세요.';return}if(!pick||!n){$('sMsg').textContent=WHO==='*'?'볼 매장과 이름을 모두 정해 주세요.':'이름을 넣어 주세요.';return}U.s=pick;U.n=n;C.s=pick;lss('hs.me',U);$('sMsg').textContent='저장했습니다.';who();initR();yld();renderOrder();S.view='home';tabs()};
+$('sSave').onclick=()=>{const n=$('sName').value.trim();if(!WHO){$('sMsg').textContent='매장 비밀번호를 먼저 넣어 주세요.';return}if(!pick||!n){$('sMsg').textContent=WHO==='*'?'본사 또는 볼 매장과 이름을 모두 정해 주세요.':'이름을 넣어 주세요.';return}U.s=pick==='*'?null:pick;U.n=n;C.s=U.s;lss('hs.me',U);$('sMsg').textContent='저장했습니다.';who();initR();yld();renderOrder();S.view='home';tabs()};
 
 const O_ST=()=>U.s,O_NAME=()=>SN[U.s]||'',O_K=t=>kAt(t);
 /* ---- 발주표 ---- */
@@ -838,7 +838,7 @@ function oTypes(L){const a=L.filter(x=>x.vi===OS.v&&(!OS.only||oHas(x.q))),tys=[
   $('oT').innerHTML=tys.map((ty,k)=>{const n=a.filter(x=>x.ty===ty&&oHas(x.q)).length;return `<button data-k="${k}">${esc(ty)}${n?` <span style="color:var(--org);font-weight:700">${n}</span>`:''}</button>`}).join('');return [a,tys]}
 function renderOrder(){
   const L=oList();
-  if(!L){$('oSub').textContent='매장 비밀번호를 먼저 넣어 주세요.';$('oV').innerHTML='';$('oT').innerHTML='';$('oOut').innerHTML='';$('oBar').innerHTML='';$('oCap').hidden=true;return}
+  if(!L){$('oSub').textContent=(WHO==='*'?'볼 매장을 먼저 고르세요(설정 → 근무 매장).':'매장 비밀번호를 먼저 넣어 주세요.');$('oV').innerHTML='';$('oT').innerHTML='';$('oOut').innerHTML='';$('oBar').innerHTML='';$('oCap').hidden=true;return}
   $('oCap').hidden=false;
   $('oSub').textContent=`${O_NAME()} · ${NOW.getMonth()+1}/${NOW.getDate()} 발주. 현재고와 발주 수량을 직접 넣으세요.`;
   oChips(L);const [a,tys]=oTypes(L),v=OD.v[OS.v];
@@ -957,7 +957,7 @@ function rwPut(h){if(!sSt())return;sPut(sGet().q,h);sMeta();report()}
 function renderStock(){sStock0();rwTabs()}
 function sStock0(){
   $('sMon').innerHTML=SMON.map(m=>`<option value="${m}"${m===SS.m?' selected':''}>${sMonLab(m)} 마감</option>`).join('');
-  if(!sSt()){$('sTitle').textContent='월말 재고조사';$('sSub').textContent='매장 비밀번호를 먼저 넣어 주세요.';$('sStats').innerHTML='';$('sV').innerHTML='';$('sT').innerHTML='';$('sBar').innerHTML='';$('sOut').innerHTML='';$('sCap').hidden=true;return}
+  if(!sSt()){$('sTitle').textContent='월말 재고조사';$('sSub').textContent=(WHO==='*'?'볼 매장을 먼저 고르세요(설정 → 근무 매장).':'매장 비밀번호를 먼저 넣어 주세요.');$('sStats').innerHTML='';$('sV').innerHTML='';$('sT').innerHTML='';$('sBar').innerHTML='';$('sOut').innerHTML='';$('sCap').hidden=true;return}
   sWatch();$('sCap').hidden=false;
   $('sTitle').textContent=`${SN[sSt()]} 재고조사`;
   $('sSub').textContent=`${sMonLab(SS.m)} 마감 재고입니다. 상품 유형별로(보관 장소 순) 세어 넣으세요. "오늘 마감 완료"를 누르면 함께 보내집니다.${sDB()?' 입력하면 자동 저장되어 다른 기기에서도 보입니다.':' (이 기기에만 저장)'}`;
@@ -1072,10 +1072,10 @@ function renderRepAdm(){const sub=$('rSub'),out=$('rBody'),A=RP.adm;
       return `<tr class="${r?'go':''}" ${r?`data-ro="${esc(k)}"`:''}><td>${esc(SN[s])}</td><td class="c">${st}</td><td class="n meta">${r?esc(hhmm(r.at))+(r.n?' · '+esc(r.n):''):''}</td></tr>`+
         (op&&r?`<tr><td colspan="3"><div class="rthumbs">${r.items.map(x=>`<a href="${esc(x.p)}" target="_blank" rel="noopener"><img src="${esc(x.p)}" alt="${esc(x.t)}" loading="lazy"><span>${esc(x.t)}</span></a>`).join('')}</div>${r.memo?`<p class="meta" style="margin:0 0 8px;white-space:pre-wrap">메모: ${esc(r.memo)}</p>`:''}<button type="button" class="btn rx" data-rdel="${esc(t.id)}" data-s="${esc(s)}">이 보고 지우기</button></td></tr>`:'')}).join('')}</tbody></table>`)}).join('');
   const all=(A.cfg.types||[]);
-  h+=rCard('cfg','보고 항목 설정',`보고 ${all.length}종 · 매장 화면에 나오는 항목`,`<div class="rcfg"><p class="meta" style="margin-top:0">항목은 한 줄에 하나씩 씁니다. 바꾸면 매장 화면에 바로 반영됩니다(이미 올린 보고는 그대로).</p>
+  h=rCard('cfg','보고 항목 설정',`보고 ${all.length}종 · 매장 화면에 나오는 항목`,`<div class="rcfg"><p class="meta" style="margin-top:0">항목은 한 줄에 하나씩 씁니다. 바꾸면 매장 화면에 바로 반영됩니다(이미 올린 보고는 그대로).</p>
     ${all.map((t,i)=>`<div data-ci="${i}" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="row"><label style="flex:1;min-width:180px">보고 이름<input type="text" data-cf="title" value="${esc(t.title)}" maxlength="40"></label><label>주기<select data-cf="freq"><option value="week"${t.freq!=='day'?' selected':''}>주 1회</option><option value="day"${t.freq==='day'?' selected':''}>매일</option></select></label><label><input type="checkbox" data-cf="off"${t.off?' checked':''}> 잠시 끄기</label></div>
       <label class="meta" style="display:block">항목<textarea data-cf="items">${esc((t.items||[]).join('\n'))}</textarea></label></div>`).join('')}
-    <div class="row" style="margin-top:12px"><button type="button" class="btn" id="rAdd">보고 종류 추가</button><button type="button" class="btn pri" id="rCfgSave">설정 저장</button><span class="meta" id="rCfgMsg"></span></div></div>`);
+    <div class="row" style="margin-top:12px"><button type="button" class="btn" id="rAdd">보고 종류 추가</button><button type="button" class="btn pri" id="rCfgSave">설정 저장</button><span class="meta" id="rCfgMsg"></span></div></div>`)+h;/* 보고 항목 설정 카드를 맨 윗줄에 */
   out.innerHTML=(RP.err?`<p class="meta" style="color:var(--org)">${esc(RP.err)}</p>`:'')+h}
 function rCfgRead(){return [...document.querySelectorAll('#rBody [data-ci]')].map(el=>{const t=RP.adm.cfg.types[+el.dataset.ci]||{},g=f=>el.querySelector(`[data-cf="${f}"]`);
   return {id:t.id,title:g('title').value.trim(),freq:g('freq').value,off:g('off').checked,items:g('items').value.split('\n').map(x=>x.trim()).filter(Boolean)}})}
