@@ -1,7 +1,7 @@
 // 지난 발주 내역 API (12/23 대표님: 발주표에 최근 발주 내역, 모든 휴대폰·본사에서 보이게, 무료 한도 안에서)
 //  GET  /api/ord            내 매장의 최근 발주(x-k: 매장 비밀번호 해시) → {rec}
 //  GET  /api/ord?s=s05      본사(x-k: 본사)가 그 매장 발주 보기
-//  POST /api/ord {op:'save',d,q,s,n}   오늘(또는 어제) 발주 저장. q·s = {품목명: 수량}
+//  POST /api/ord {op:'save',d,q,s,n}   어제~3일 뒤 발주 저장(앱은 오늘·내일·모레). q·s = {품목명: 수량}
 // 저장 = hs/ord/<매장>.json 하나에 최근 8일만(덮어쓰기). list 안 씀. 같은 내용이면 쓰지 않음(고급 작업 아낌).
 // 앱 쪽에서 쓰기는 15분에 한 번까지, 읽기는 30분에 한 번까지만 부름.
 import { whoOf, STORES, getPath, putJson } from "../lib/rep.js";
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     if (!b || b.op !== "save") return res.status(400).json({ error: "형식이 올바르지 않습니다" });
     if (!who || who === "*") return res.status(403).json({ error: "매장 비밀번호가 맞지 않습니다" });
     const d = String(b.d || "");
-    if (!D_RE.test(d) || (d !== kst() && d !== kst(1))) return res.status(400).json({ error: "오늘 발주만 저장합니다" });
+    if (!D_RE.test(d) || d < kst(1) || d > kst(-3)) return res.status(400).json({ error: "어제~3일 뒤 발주만 저장합니다" }); // 12/23 22:04 대표님: 오늘~모레 입력(여유 +3일)
     const q = clean(b.q), st = clean(b.s);
     if (!Object.keys(q).length) return res.status(400).json({ error: "발주 수량이 없습니다" });
     const rec = (await getPath(path(who))) || empty(who);
