@@ -51,6 +51,7 @@
 /* 12/23 대표님: 요일 줄은 [예상 매출|매출 계산] 아래 */.subbar .days{flex-basis:100%;justify-content:center;padding:0;margin:0}
 /* 12/23 22:04 날짜 버튼 6개 한 줄 */.ohist{flex:1 1 100%!important;justify-content:flex-start}.ohist button{flex:1 1 0!important;min-width:0!important;max-width:84px;min-height:46px!important;padding:3px 2px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:14.5px!important;font-weight:700}.ohist button small{font-size:11.5px;font-weight:500;opacity:.8}.ohist button.pa{background:var(--bg2,#f5f1e6)}.ohist button.pa.on{background:var(--ink,#333);border-color:var(--ink,#333);color:#fff}.ohist button.ed+.ed{}.ohist button.pa+.ed{margin-left:6px}
 /* 12/23 22:12 대표님: 날짜 버튼 작게 — 360px 폭에서도 6개 한 줄 */.ohist{gap:4px!important}.ohist button{flex:0 0 auto!important;width:calc((100% - 26px)/6);max-width:56px;min-height:42px!important;padding:2px 0!important;font-size:13px!important;border-radius:9px!important;letter-spacing:-.02em}.ohist button small{font-size:10.5px}.ohist button.pa+.ed{margin-left:6px}
+/* 12/23 22:50 대표님: 매출 예보 큰 단계 글씨(비상 등) 상하좌우 가운데 */.lvt{display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;line-height:1!important;padding:.14em .5em .2em!important;min-width:2.8em;box-sizing:border-box;text-align:center}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="ko">
@@ -58,7 +59,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>호우섬 주방 도우미</title>
-<meta name="claude:search" content="호우섬 주방 도우미: 본사 공지, 예상 매출, 예상 작업, 작업 수율, 발주표, 월말 재고조사, 본사 보고">
+<meta name="claude:search" content="호우섬 주방 도우미: 본사 공지, 매출 예보, 매출 입력, 예상 작업, 작업 수율, 발주표, 월말 재고조사, 본사 보고">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -343,7 +344,7 @@ td.c,th.c{text-align:center}
     <div id="nList"><p class="meta">불러오는 중…</p></div>
   </section>
   <section class="view" id="v-fc">
-    <h2 id="fTitle">예상 매출</h2>
+    <h2 id="fTitle">매출 예보</h2>
     <p class="sub" id="fSub">요일을 고르면 그날의 예상 매출, 메뉴별 예상 판매량, 필요한 작업량을 한 번에 봅니다.</p>
     <div class="lock" data-lock>매출·판매량 예상은 매장 비밀번호를 넣어야 볼 수 있습니다. <button class="go" data-golock>비밀번호 입력 →</button></div>
     <div data-open hidden>
@@ -358,7 +359,7 @@ td.c,th.c{text-align:center}
   </section>
 
   <section class="view" id="v-calc">
-    <h2>매출 계산</h2>
+    <h2>매출 입력</h2>
     <p class="sub">매출액을 넣으면 로그인한 매장 기준으로 그 매출에 맞는 메뉴별 예상 판매량과 필요한 작업량이 나옵니다.</p>
     <div class="lock" data-lock>매출·판매량 계산은 매장 비밀번호를 넣어야 볼 수 있습니다. <button class="go" data-golock>비밀번호 입력 →</button></div>
     <div data-open hidden>
@@ -450,7 +451,7 @@ td.c,th.c{text-align:center}
     <p class="sub" id="oSub"></p>
     <div class="osticky"><div class="ochips" id="oV" role="tablist" aria-label="거래처"></div><div class="obar" id="oBar"></div><div class="ochips ot" id="oT" aria-label="상품 분류로 이동"></div><div class="ocap" id="oCap" hidden><span>품목</span><span>단위</span><span>LT</span><span>1일<br>사용량</span><span>현재고</span><span>발주</span></div></div>
     <div id="oOut"></div>
-    <p class="note">1일 사용량 = 이 매장 하루 평균 사용량(26년 8~11월 판매 × 레시피 이론수율, 발주 단위, 12월 신메뉴 산미탕면·닭고기비빔면은 출시일 12/10~22 판매). 요일·명절에 따라 달라지니 예상 매출 탭을 같이 보세요. * 표시는 레시피에 없는 품목으로 기존 발주시트 PAR 기준. LT = 리드타임(일, 통합식재표 기준). 위 날짜 버튼: 왼쪽 회색 = 지난 발주(발주완료한 날, 보기 전용), 오른쪽 = 오늘·내일·모레(입력·수정). 날짜를 골라 현재고·발주를 넣고 [발주완료]를 누르면 저장되어 다른 휴대폰에서도 보입니다. "전체 복사"는 그 날짜에 발주 넣은 품목을 거래처별로 한 번에 복사합니다.</p>
+    <p class="note">1일 사용량 = 이 매장 하루 평균 사용량(26년 8~11월 판매 × 레시피 이론수율, 발주 단위, 12월 신메뉴 산미탕면·닭고기비빔면은 출시일 12/10~22 판매). 요일·명절에 따라 달라지니 매출 예보 탭을 같이 보세요. * 표시는 레시피에 없는 품목으로 기존 발주시트 PAR 기준. LT = 리드타임(일, 통합식재표 기준). 위 날짜 버튼: 왼쪽 회색 = 지난 발주(발주완료한 날, 보기 전용), 오른쪽 = 오늘·내일·모레(입력·수정). 날짜를 골라 현재고·발주를 넣고 [발주완료]를 누르면 저장되어 다른 휴대폰에서도 보입니다. "전체 복사"는 그 날짜에 발주 넣은 품목을 거래처별로 한 번에 복사합니다.</p>
   </section>
   <section class="view" id="v-stock">
     <h2 id="sTitle">재고조사</h2>
@@ -503,7 +504,7 @@ function formUrl(f,vals){
 function formSend(f,vals){if(!f||!f.url)return null;const q=Object.entries(vals).filter(([k])=>f.f[k]).map(([k,v])=>'entry.'+f.f[k]+'='+encodeURIComponent(v)).join('&');return f.url.replace(/\/viewform.*$/,'/formResponse')+'?'+q+'&submit=Submit'}
 const rkey=()=>'hs.rep.'+U.s+'.'+TODAY;
 function who(){if(WHO==='*'){$('who').innerHTML='<b></b> · 본사';$('who').querySelector('b').textContent=U.n||'이름 미입력';return}$('who').innerHTML=U.s?`<b></b> · ${esc(SN[U.s])}`:'매장 비밀번호를 넣어 주세요';if(U.s)$('who').querySelector('b').textContent=U.n||'이름 미입력'}
-const SEC={sales:[['fc','예상 매출'],['calc','매출 계산']],work:[['today','예상 작업'],['batch','작업 수율']]};
+const SEC={sales:[['fc','매출 예보'],['calc','매출 입력']],work:[['today','예상 작업'],['batch','작업 수율']]};
 const GOF=v=>({fc:'sales',calc:'sales',today:'work',batch:'work'})[v]||v;
 let LASTV=null;
 function tabs(){const v=S.view,g=GOF(v),sec=SEC[g]||[];
@@ -561,7 +562,7 @@ function today(){
   if(!U.s){$('tTitle').textContent='매장 비밀번호를 먼저 넣어 주세요';$('tSub').textContent='';$('tStats').innerHTML='';$('tList').innerHTML='';$('tCat').innerHTML='';$('tRaw').innerHTML='';return}
   const ck=CK(U.s),k=ck!=null?ck:KD()[S.day],isT=S.day===TODOW,done=isT?(ls(dkey())||{}):{},it=items();
   $('tTitle').textContent=ck!=null?`${SN[U.s]} · 매출 ${won(CALC.a)} 기준 예상 작업`:`${SN[U.s]} · ${dLab(S.day)} 예상 작업`;
-  const own=!!P.dowS[U.s],ln=P.lunch[U.s];$('tSub').innerHTML=`${ck!=null?`매출 계산에 넣은 ${won(CALC.a)} 기준입니다(${lvOf(k).t}, 요일·월·공휴일 계수 대신 사용). <button class="go" id="tCalcOff">예상 매출 기준으로 되돌리기</button>`:esc(kTxt(S.day,k,own))}${ln?` 점심 매출 비중 ${Math.round(ln*100)}% → 점심 전까지 약 ${Math.round(ln*100)}%는 준비해 두세요.`:''} ${isT?'끝낸 작업을 눌러 체크하세요.':'다른 요일은 계획 확인용입니다.'}`;
+  const own=!!P.dowS[U.s],ln=P.lunch[U.s];$('tSub').innerHTML=`${ck!=null?`매출 입력에 넣은 ${won(CALC.a)} 기준입니다(${lvOf(k).t}, 요일·월·공휴일 계수 대신 사용). <button class="go" id="tCalcOff">매출 예보 기준으로 되돌리기</button>`:esc(kTxt(S.day,k,own))}${ln?` 점심 매출 비중 ${Math.round(ln*100)}% → 점심 전까지 약 ${Math.round(ln*100)}%는 준비해 두세요.`:''} ${isT?'끝낸 작업을 눌러 체크하세요.':'다른 요일은 계획 확인용입니다.'}`;
   const nd=it.filter(i=>done[i.c]).length;
   $('tStats').innerHTML=`<div><b>${it.length}</b><span>반제품 작업</span></div><div><b>${nd}</b><span>완료</span></div><div><b>${f1(it.reduce((a,i)=>a+i.kg,0))}kg</b><span>반제품 합계</span></div>`;
   const card=i=>{const full=Math.floor(i.rec),part=i.rec-full,pans=[...Array(full)].map(()=>'<span class="pan" style="--f:100%"></span>').join('')+(part?`<span class="pan" style="--f:${part*100}%"></span>`:'');
@@ -782,7 +783,7 @@ function fc(){
   if(R)calc();
   if(!R||!R.fc||!U.s)return;const F=R.fc[U.s];if(!F){$('fStats').innerHTML='<p class="meta">이 매장의 예상 데이터가 없습니다.</p>';return}
   const K=KD(),k=K[S.day],it=items();
-  $('fTitle').textContent=`${SN[U.s]} · ${dLab(S.day)} 예상 매출`;
+  $('fTitle').textContent=`${SN[U.s]} · ${dLab(S.day)} 매출 예보`;
   const menus=F.menu.map(([n,q,c])=>[n,q*k,c]),tot=menus.reduce((a,m)=>a+m[1],0);
   const L=lvOf(k);
   $('fStats').innerHTML=`<div><b><i class="lvt lv${L.i}">${L.t}</i></b><span>평일 평균의 ${f1(L.r)}배</span></div><div><b>${f0(tot)}인분</b><span>예상 메뉴 판매</span></div><div><b>${it.length}개 · ${f1(it.reduce((a,i)=>a+i.kg,0))}kg</b><span>반제품 작업</span></div>`;
