@@ -7,7 +7,7 @@
 //  POST /api/rep {op:'cfg',cfg}              보고 항목 설정 저장 (본사)
 //  POST /api/rep {op:'del',week,s,type}      보고 하나 지우기 (본사)
 import {
-  whoOf, STORES, weekOf, WEEK_RE, ID_RE, loadCfg, saveCfg, loadWeek, listWeeks, savePhoto, isOurPhoto, saveRep, delRep,
+  whoOf, STORES, weekOf, recentWeeks, WEEK_RE, ID_RE, loadCfg, saveCfg, loadWeek, savePhoto, isOurPhoto, saveRep, delRep,
 } from "../lib/rep.js";
 
 const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
@@ -23,12 +23,14 @@ export default async function handler(req, res) {
       const week = WEEK_RE.test(String(req.query.week || "")) ? req.query.week : weekOf();
       if (op === "mine") {
         if (!who || who === "*") return res.status(403).json({ error: "매장 비밀번호가 맞지 않습니다" });
-        return res.status(200).json({ week, reps: await loadWeek(week, who) });
+        const cfg = await loadCfg();
+        return res.status(200).json({ week, reps: await loadWeek(week, [who], cfg.types.map((t) => t.id)) });
       }
       if (op === "all") {
         if (who !== "*") return res.status(403).json({ error: "본사 비밀번호가 필요합니다" });
-        const [reps, weeks, cfg] = await Promise.all([loadWeek(week), listWeeks(), loadCfg()]);
-        return res.status(200).json({ week, now: weekOf(), weeks, reps, cfg, stores: STORES() });
+        const cfg = await loadCfg();
+        const reps = await loadWeek(week, STORES(), cfg.types.map((t) => t.id));
+        return res.status(200).json({ week, now: weekOf(), weeks: recentWeeks(8), reps, cfg, stores: STORES() });
       }
       return res.status(400).json({ error: "알 수 없는 요청" });
     }

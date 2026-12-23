@@ -1012,6 +1012,13 @@ const rTypes=()=>((RP.cfg&&RP.cfg.types)||[]).filter(t=>!t.off);
 const rType=id=>rTypes().find(t=>t.id===id);
 /* 보고 하나의 상태: 서버에 있는 것(mine) + 이 기기에서 바꾼 것(draft: 새 사진, 메모. memo=null이면 서버 메모 그대로) */
 const rM=t=>RP.mine[t.id]||null;
+/* 서버 파일은 덮어쓴 뒤 CDN에서 최대 60초 예전 것이 보일 수 있어, 방금 보낸 보고는 2분 동안 이 기기 것을 우선 */
+const RJK='hs.repjust';
+function rJust(who,week){const j=ls(RJK)||{};for(const [k,v] of Object.entries(j)){if(!v||Date.now()-v.t>120000){delete j[k];continue}
+  const r=v.rec;if(r.s!==who||r.week!==week)continue;const cur=RP.mine[r.type];if(!cur||String(cur.at)<String(r.at))RP.mine[r.type]=r}lss(RJK,j)}
+/* 본사가 방금 지운 보고도 2분 동안 숨김(CDN에 남은 사본) */
+const RDK='hs.repdel';
+function rGone(reps,week){const j=ls(RDK)||{};for(const k of Object.keys(j))if(Date.now()-j[k].t>120000)delete j[k];lss(RDK,j);return reps.filter(r=>!(j[week+'/'+r.s+'/'+r.type]&&j[week+'/'+r.s+'/'+r.type].at===r.at))}
 const rD=t=>RP.draft[t.id]||(RP.draft[t.id]={p:{},memo:null});
 const rMemo=t=>{const d=rD(t),m=rM(t);return d.memo!=null?d.memo:((m&&m.memo)||'')};
 const rPhoto=(t,it)=>rD(t).p[it]||(((rM(t)||{}).items||[]).find(x=>x.t===it)||{}).p||'';
@@ -1026,8 +1033,8 @@ function repBadge(){const b=$('repBadge');if(!b)return;if(!REP_ON||!WHO||WHO==='
 async function repLoad(force){if(!REP_ON)return;if(!force&&Date.now()-RP.t<20000)return;RP.again=true;if(RP.busy)return;RP.busy=true;
   while(RP.again){RP.again=false;RP.err='';const who=WHO,wk=RP.admWeek;
     try{const c=await rFetch('?op=cfg');RP.cfg=c.cfg;RP.week=c.week;
-      if(who&&who!=='*'){const m=await rFetch('?op=mine');if(who===WHO){RP.mine={};(m.reps||[]).forEach(r=>{RP.mine[r.type]=r});RP.mineFor=who}}
-      else if(who==='*'){const a=await rFetch('?op=all&week='+(wk||''));if(who===WHO&&wk===RP.admWeek){RP.adm=a;RP.admWeek=a.week;RP.cfg=a.cfg}}
+      if(who&&who!=='*'){const m=await rFetch('?op=mine');if(who===WHO){RP.mine={};(m.reps||[]).forEach(r=>{RP.mine[r.type]=r});rJust(who,m.week);RP.mineFor=who}}
+      else if(who==='*'){const a=await rFetch('?op=all&week='+(wk||''));if(who===WHO&&wk===RP.admWeek){a.reps=rGone(a.reps||[],a.week);RP.adm=a;RP.admWeek=a.week;RP.cfg=a.cfg}}
       if(who!==WHO)RP.again=true;else RP.t=Date.now()}catch(e){RP.err=e.message||'불러오지 못했습니다'}}
   RP.busy=false;repBadge();if(S.view==='rep')renderRep()}
 function renderRep(load){const sub=$('rSub'),out=$('rBody');if(!out)return;
@@ -1080,7 +1087,7 @@ if(REP_ON){$('repTile').hidden=false;
     const w=tg.closest('[data-rw]');if(w){if(w.dataset.rw===RP.admWeek)return;RP.admWeek=w.dataset.rw;RP.open=null;RP.adm=Object.assign({},RP.adm,{reps:[],week:w.dataset.rw});repLoad(true);renderRep();return}
     const dl=tg.closest('[data-rdel]');if(dl){if(!rDelT||rDelT.el!==dl){clearTimeout(rDelT&&rDelT.h);dl.textContent='한 번 더 누르면 지워집니다';rDelT={el:dl,h:setTimeout(()=>{rDelT=null;if(dl.isConnected)dl.textContent='이 보고 지우기'},3000)};return}
       clearTimeout(rDelT.h);rDelT=null;dl.disabled=true;dl.textContent='지우는 중…';
-      try{await rFetch('',{op:'del',week:RP.adm.week,s:dl.dataset.s,type:dl.dataset.rdel});RP.open=null;RP.adm.reps=RP.adm.reps.filter(r=>!(r.s===dl.dataset.s&&r.type===dl.dataset.rdel));renderRep();flash('보고를 지웠습니다.')}
+      try{await rFetch('',{op:'del',week:RP.adm.week,s:dl.dataset.s,type:dl.dataset.rdel});{const g=RP.adm.reps.find(r=>r.s===dl.dataset.s&&r.type===dl.dataset.rdel);if(g){const j=ls(RDK)||{};j[RP.adm.week+'/'+g.s+'/'+g.type]={t:Date.now(),at:g.at};lss(RDK,j)}}RP.open=null;RP.adm.reps=RP.adm.reps.filter(r=>!(r.s===dl.dataset.s&&r.type===dl.dataset.rdel));renderRep();flash('보고를 지웠습니다.')}
       catch(err){dl.disabled=false;dl.textContent=err.message}return}
     const fo=tg.closest('[data-rfold]');if(fo){const id=fo.dataset.rfold;if(RP.fold.has(id))RP.fold.delete(id);else RP.fold.add(id);renderRep();return}
     const o=tg.closest('[data-ro]');if(o){RP.open=RP.open===o.dataset.ro?null:o.dataset.ro;renderRep();return}
@@ -1094,7 +1101,7 @@ if(REP_ON){$('repTile').hidden=false;
         for(let i=0;i<nw.length;i++){setMsg(`사진 올리는 중 ${i+1}/${nw.length}… 화면을 닫지 마세요.`);const r=await rFetch('',{op:'photo',d:d.p[nw[i]]});d.p[nw[i]]=r.url}
         setMsg('보내는 중…');
         const items=t.items.map(it=>({t:it,p:rPhoto(t,it)})).filter(y=>y.p);
-        const r=await rFetch('',{op:'submit',type:t.id,n:U.n||'',items,memo:rMemo(t)});RP.mine[t.id]=r.rec;RP.draft[t.id]={p:{},memo:null};RP.sending[t.id]=false;setMsg('');renderRep();repBadge();flash('본사로 보고를 보냈습니다.')}
+        const r=await rFetch('',{op:'submit',type:t.id,n:U.n||'',items,memo:rMemo(t)});RP.mine[t.id]=r.rec;{const j=ls(RJK)||{};j[r.rec.s+'/'+r.rec.type]={t:Date.now(),rec:r.rec};lss(RJK,j)}RP.draft[t.id]={p:{},memo:null};RP.sending[t.id]=false;setMsg('');renderRep();repBadge();flash('본사로 보고를 보냈습니다.')}
       catch(err){RP.sending[t.id]=false;renderRep();setMsg(err.message+' 다시 눌러 보내 주세요.')}}});
   repLoad(true)}
 who();days();setup();today();yld();ylog();tabs();locks();
