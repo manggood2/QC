@@ -449,7 +449,7 @@ td.c,th.c{text-align:center}
     <p class="note">1일 사용량 = 이 매장 하루 평균 사용량(26년 8~11월 판매 × 레시피 이론수율, 발주 단위, 12월 신메뉴 산미탕면·닭고기비빔면은 출시일 12/10~22 판매). 요일·명절에 따라 달라지니 예상 매출 탭을 같이 보세요. * 표시는 레시피에 없는 품목으로 기존 발주시트 PAR 기준. LT = 리드타임(일, 통합식재표 기준). 현재고·발주는 직접 입력하며 이 기기에 오늘 날짜로만 저장됩니다. "복사"를 누르면 발주 넣은 품목만 목록으로 복사됩니다.</p>
   </section>
   <section class="view" id="v-stock">
-    <h2 id="sTitle">월말 재고조사</h2>
+    <h2 id="sTitle">재고조사</h2>
     <p class="sub" id="sSub"></p>
     <div class="smon"><label>마감 월 <select id="sMon" aria-label="마감 월"></select></label></div>
     
@@ -958,10 +958,10 @@ function rwPut(h){if(!sSt())return;sPut(sGet().q,h);sMeta();report()}
 function renderStock(){sStock0();rwTabs()}
 function sStock0(){
   $('sMon').innerHTML=SMON.map(m=>`<option value="${m}"${m===SS.m?' selected':''}>${sMonLab(m)} 마감</option>`).join('');
-  if(!sSt()){$('sTitle').textContent='월말 재고조사';$('sSub').textContent='매장 비밀번호를 먼저 넣어 주세요.';$('sStats').innerHTML='';$('sV').innerHTML='';$('sT').innerHTML='';$('sBar').innerHTML='';$('sOut').innerHTML='';$('sCap').hidden=true;return}
+  if(!sSt()){$('sTitle').textContent='재고조사';$('sSub').textContent='매장 비밀번호를 먼저 넣어 주세요.';$('sStats').innerHTML='';$('sV').innerHTML='';$('sT').innerHTML='';$('sBar').innerHTML='';$('sOut').innerHTML='';$('sCap').hidden=true;return}
   sWatch();$('sCap').hidden=false;
-  $('sTitle').textContent=`${SN[sSt()]} 재고조사`;
-  $('sSub').textContent=`${sMonLab(SS.m)} 마감 재고입니다. 상품 유형별로(보관 장소 순) 세어 넣으세요. "오늘 마감 완료"를 누르면 함께 보내집니다.${sDB()?' 입력하면 자동 저장되어 다른 기기에서도 보입니다.':' (이 기기에만 저장)'}`;
+  $('sTitle').textContent='재고조사';   /* 12/23 대표님: 지점 이름 빼고(휴대폰에서 두 줄 됨) */
+  $('sSub').textContent=`상품 유형별로 세어 넣으세요.${sDB()?'':' (이 기기에만 저장)'}`;
   $('sBar').innerHTML=`<span class="meta"></span><label class="otg"><input type="checkbox" id="sLeft"${SS.left?' checked':''}>안 센 것만</label><button class="btn" id="sCopy" type="button">복사</button><button class="btn" id="sXls" type="button">엑셀</button>`;
   const [,vis,tys]=sMeta();
   $('sOut').innerHTML=(vis.length?tys.map((ty,k)=>``+vis.filter(x=>x.ty===ty).map(x=>{const [n,sp]=oSp(x.nm);return `<div class="srow${sHas(x.v)?' on':''}" data-i="${x.i}" data-h="${x.hx||0}"><div><div class="nm">${esc(n)}</div><small>${OSTOP(x.i)}${sp?esc(sp)+' · ':''}${esc(OD.v[x.vi][0])}</small></div><div class="c">${esc(x.un)}</div><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" class="sqi" aria-label="${esc(n)} 재고 수량(${esc(x.un)})" value="${sHas(x.v)?esc(x.v):''}"><div class="sx">${x.hx?rsf(x.hx):'–'}</div><div class="st">${sTot(x.v,x.hx)||'–'}</div></div>`}).join('')).join(''):'<p class="meta" style="padding:16px 0">이 분류 품목을 모두 셌습니다.</p>')+
